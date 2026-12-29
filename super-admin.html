@@ -5,11 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0f172a" />
   <link rel="manifest" href="manifest.json" />
-  <link rel="icon" type="image/png" href="./icon-192.webp" />
-  <title>SmartSchool ERP — Super Admin Portal</title>
+  <link rel="icon" type="image/webp" href="./icon-192.webp" />
+  <title>School Axis ERP — Super Admin Portal</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
   <script type="module" src="./firebase-init.js"></script>
+  <script src="./language.js" defer></script>
   <style>
     body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #f8fafc; }
     .card { background: #1e293b; border: 1px solid #334155; border-radius: 16px; }
@@ -23,10 +24,13 @@
   <div id="loginScreen" class="min-h-screen flex items-center justify-center p-4">
     <div class="card p-8 w-full max-w-md shadow-2xl">
       <div class="text-center mb-6">
-        <img src="./icon-192.webp" alt="SmartSchool" class="w-16 h-16 rounded-2xl mx-auto mb-3 shadow-lg border border-indigo-500/40" />
-        <h1 class="text-2xl font-bold">SmartSchool Super Admin</h1>
+        <img src="./icon-192.webp" alt="School Axis — Go Digital" class="w-16 h-16 rounded-2xl mx-auto mb-3 shadow-lg border border-indigo-500/40" />
+        <h1 class="text-2xl font-bold">School Axis</h1>
+        <p class="text-teal-400 text-xs font-bold tracking-[0.22em] mt-1">GO DIGITAL</p>
+        <p class="text-slate-400 text-xs mt-2">Super Admin</p>
         <p class="text-slate-400 text-xs mt-1">हे अ‍ॅप फक्त सिस्टम मालकासाठी (Owner) सुरक्षित आहे</p>
       </div>
+      <div data-language-picker class="mb-4 p-3 rounded-xl bg-slate-900/60 border border-slate-700" data-compact="false"></div>
       <form id="loginForm" class="space-y-4">
         <div>
           <label class="block text-xs text-slate-300 mb-1">Admin ID</label>
@@ -37,7 +41,7 @@
           <input type="password" id="adminPass" placeholder="admin123" required />
         </div>
         <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-semibold py-2.5 rounded-xl transition">
-          लॉगिन करा (Login)
+          Login
         </button>
       </form>
       <div class="mt-4 p-3 bg-slate-900/70 rounded-xl text-xs text-slate-400 border border-slate-700">
@@ -50,15 +54,16 @@
   <div id="dashboard" class="hidden min-h-screen flex flex-col">
     <header class="bg-slate-900 border-b border-slate-800 px-6 py-4 flex flex-wrap items-center justify-between gap-4 sticky top-0 z-20">
       <div class="flex items-center gap-3">
-        <img src="./icon-192.webp" alt="Logo" class="w-10 h-10 rounded-xl border border-indigo-500/30" />
+        <img src="./icon-192.webp" alt="School Axis — Go Digital" class="w-10 h-10 rounded-xl border border-indigo-500/30" />
         <div>
-          <h1 class="font-bold text-lg">SmartSchool Super Admin Panel</h1>
+          <div><h1 class="font-bold text-lg">School Axis · Super Admin Panel</h1><p class="text-teal-400 text-[10px] font-bold tracking-[0.22em]">GO DIGITAL</p></div>
           <p class="text-xs text-slate-400">School Management • Subscription • Divisions • Razorpay</p>
         </div>
       </div>
-      <div class="flex items-center gap-3">
+      <div class="flex items-center gap-3 flex-wrap">
+        <div data-language-picker class="min-w-28" data-compact="true"></div>
         <span class="text-xs bg-emerald-500/20 text-emerald-400 px-3 py-1 rounded-full border border-emerald-500/30">
-          <i class="fa-solid fa-database mr-1"></i> Offline Sync Active
+          <i class="fa-solid fa-database mr-1"></i> Local Device Data
         </span>
         <button onclick="logout()" class="bg-rose-600/20 hover:bg-rose-600 text-rose-300 hover:text-white px-4 py-1.5 rounded-xl text-xs font-semibold transition">
           Logout
@@ -67,6 +72,10 @@
     </header>
 
     <main class="p-6 max-w-7xl mx-auto w-full space-y-6 flex-1">
+      <section class="card p-4 flex flex-wrap items-center justify-between gap-3">
+        <div><h2 class="font-bold">Settings</h2><p class="text-xs text-slate-400">Choose the language used in this admin interface.</p></div>
+        <div data-language-picker class="min-w-52" data-compact="false"></div>
+      </section>
       <!-- KPIs -->
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div class="card p-5">
@@ -87,7 +96,7 @@
       <div class="card p-6">
         <h2 class="text-base font-bold mb-4 flex items-center gap-2">
           <i class="fa-solid fa-school text-indigo-400"></i>
-          नवीन शाळा जोडा / माहिती बदला (Add / Edit School)
+          Add / Edit School
         </h2>
         <form id="schoolForm" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           <input type="hidden" id="editIndex" value="-1" />
@@ -109,7 +118,7 @@
           </div>
           <div>
             <label class="text-xs text-slate-400 block mb-1">Principal Password *</label>
-            <input type="text" id="schPrincipalPass" placeholder="1234" required />
+            <input type="password" id="schPrincipalPass" placeholder="1234" required />
           </div>
           <div>
             <label class="text-xs text-slate-400 block mb-1">संपर्क नंबर (Phone) *</label>
@@ -144,7 +153,7 @@
           </div>
           <div class="md:col-span-2 lg:col-span-3 flex gap-3 pt-2">
             <button type="submit" class="bg-indigo-600 hover:bg-indigo-500 px-6 py-2.5 rounded-xl font-semibold text-xs">
-              <i class="fa-solid fa-floppy-disk mr-1"></i> शाळा सेव्ह करा
+              <i class="fa-solid fa-floppy-disk mr-1"></i> Save
             </button>
             <button type="button" onclick="resetForm()" class="bg-slate-700 hover:bg-slate-600 px-5 py-2.5 rounded-xl text-xs font-semibold">
               Clear
@@ -173,6 +182,7 @@
         </table>
       </div>
     </main>
+    <footer class="text-center text-xs text-slate-500 py-4"><strong class="tracking-widest text-slate-200">SCHOOL AXIS</strong> · <span class="text-teal-400 font-semibold">GO DIGITAL</span></footer>
   </div>
 
   <script>
@@ -181,50 +191,53 @@
     }
 
     const DB_KEY = "smartschool_erp_db_v3";
-    function getDB() {
-      const raw = localStorage.getItem(DB_KEY);
-      if (raw) return JSON.parse(raw);
-      const initial = {
-        schools: [
-          {
-            id: "SCH001",
-            name: "आदर्श विद्यामंदिर, पुणे",
-            principal: "डॉ. सुनील कुलकर्णी",
-            principalId: "PRIN01",
-            principalPass: "1234",
-            phone: "9822001122",
-            email: "adarsh@school.edu.in",
-            address: "हडपसर, पुणे",
-            razorpayId: "rzp_test_Adarsh123",
-            divisions: ["5th-A", "6th-A", "10th-A"],
-            expiry: "2027-12-31",
-            status: "Active"
-          }
-        ],
-        teachers: [
-          { schoolId: "SCH001", id: "TCH01", pass: "1234", name: "प्रा. स्नेहा देशमुख", subject: "गणित (Maths)", roleType: "Subject Teacher", classDiv: "10th-A" }
-        ],
-        students: [
-          { schoolId: "SCH001", id: "STD01", pass: "1234", name: "आरव पाटील", classDiv: "10th-A", feeTotal: 25000, feePaid: 15000, issuedItems: "Maths Textbook, Lab Coat", libraryBooks: "Marathi Vyakaran" }
-        ],
+    function createDefaultDB() {
+      return {
+        schools: [{ id: "SCH001", name: "आदर्श विद्यामंदिर, पुणे", principal: "डॉ. सुनील कुलकर्णी", principalId: "PRIN01", principalPass: "1234", phone: "9822001122", email: "adarsh@school.edu.in", address: "हडपसर, पुणे", razorpayId: "rzp_test_Adarsh123", divisions: ["5th-A", "6th-A", "10th-A"], expiry: "2027-12-31", status: "Active" }],
+        teachers: [{ schoolId: "SCH001", id: "TCH01", pass: "1234", name: "प्रा. स्नेहा देशमुख", subject: "गणित (Maths)", roleType: "Subject Teacher", classDiv: "10th-A" }],
+        students: [{ schoolId: "SCH001", id: "STD01", pass: "1234", name: "आरव पाटील", classDiv: "10th-A", feeTotal: 25000, feePaid: 15000, issuedItems: "Maths Textbook, Lab Coat", libraryBooks: "Marathi Vyakaran" }],
         attendance: [],
-        mcqs: [
-          { schoolId: "SCH001", classDiv: "10th-A", q: "भारताची राजधानी कोणती?", A: "मुंबई", B: "नवी दिल्ली", C: "पुणे", D: "नागपूर", correct: "B" }
-        ],
-        notices: [
-          { schoolId: "SCH001", title: "वार्षिक स्नेहसंमेलन", target: "All", body: "येत्या शनिवारी सकाळी ९ वाजता सर्व विद्यार्थ्यांनी गणवेशात उपस्थित राहावे.", date: "2026-12-30" }
-        ],
-        leaves: [],
-        videos: [],
-        chats: [
-          { schoolId: "SCH001", classDiv: "10th-A", sender: "प्रा. स्नेहा देशमुख", role: "Teacher", text: "उद्या सकाळी ९ वाजता गणिताची टेस्ट आहे.", time: "10:30 AM" }
-        ],
+        mcqs: [{ schoolId: "SCH001", classDiv: "10th-A", q: "भारताची राजधानी कोणती?", A: "मुंबई", B: "नवी दिल्ली", C: "पुणे", D: "नागपूर", correct: "B" }],
+        notices: [{ schoolId: "SCH001", title: "वार्षिक स्नेहसंमेलन", target: "All", body: "येत्या शनिवारी सकाळी ९ वाजता सर्व विद्यार्थ्यांनी गणवेशात उपस्थित राहावे.", date: "2026-12-30" }],
+        leaves: [], videos: [],
+        chats: [{ schoolId: "SCH001", classDiv: "10th-A", sender: "प्रा. स्नेहा देशमुख", role: "Teacher", text: "उद्या सकाळी ९ वाजता गणिताची टेस्ट आहे.", time: "10:30 AM" }],
         chatSettings: { "10th-A": "ALL" }
       };
-      localStorage.setItem(DB_KEY, JSON.stringify(initial));
-      return initial;
     }
-    function saveDB(db) { localStorage.setItem(DB_KEY, JSON.stringify(db)); }
+    function normalizeDB(db) {
+      const defaults = createDefaultDB();
+      if (!db || typeof db !== "object" || Array.isArray(db)) return defaults;
+      for (const key of ["schools", "teachers", "students", "attendance", "mcqs", "notices", "leaves", "videos", "chats"]) {
+        if (!Array.isArray(db[key])) db[key] = defaults[key];
+      }
+      if (!db.chatSettings || typeof db.chatSettings !== "object") db.chatSettings = defaults.chatSettings;
+      return db;
+    }
+    function getDB() {
+      try {
+        const raw = localStorage.getItem(DB_KEY);
+        if (!raw) { const initial = createDefaultDB(); saveDB(initial); return initial; }
+        const db = normalizeDB(JSON.parse(raw));
+        saveDB(db);
+        return db;
+      } catch (error) {
+        try {
+          const old = localStorage.getItem(DB_KEY);
+          if (old) localStorage.setItem(DB_KEY + "_backup_" + Date.now(), old);
+        } catch (_) {}
+        const initial = createDefaultDB();
+        saveDB(initial);
+        console.error("School Axis data was unreadable; a backup was retained when possible.", error);
+        return initial;
+      }
+    }
+    function saveDB(db) {
+      try { localStorage.setItem(DB_KEY, JSON.stringify(db)); return true; }
+      catch (error) { console.error("Could not save School Axis data:", error); alert("डेटा सेव्ह झाला नाही. या डिव्हाइसवरील स्टोरेज तपासा."); return false; }
+    }
+    function escapeHTML(value) {
+      return String(value ?? "").replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+    }
 
     document.getElementById("loginForm").addEventListener("submit", (e) => {
       e.preventDefault();
@@ -252,13 +265,13 @@
         const tr = document.createElement("tr");
         tr.className = "hover:bg-slate-800/50";
         tr.innerHTML = `
-          <td class="px-4 py-3 font-mono font-bold text-indigo-400">${s.id}</td>
-          <td class="px-4 py-3"><div class="font-semibold">${s.name}</div><div class="text-slate-400">${s.address || ""} | ${s.phone}</div></td>
-          <td class="px-4 py-3"><div>${s.principal}</div><div class="text-slate-400">ID: ${s.principalId} | Pass: ${s.principalPass}</div></td>
-          <td class="px-4 py-3 font-mono text-emerald-400">${s.razorpayId}</td>
-          <td class="px-4 py-3">${(s.divisions || []).join(", ")}</td>
-          <td class="px-4 py-3">${s.expiry}</td>
-          <td class="px-4 py-3"><span class="px-2.5 py-1 rounded-full font-semibold ${s.status === "Active" ? "bg-emerald-500/20 text-emerald-400" : "bg-amber-500/20 text-amber-400"}">${s.status}</span></td>
+          <td class="px-4 py-3 font-mono font-bold text-indigo-400">${escapeHTML(s.id)}</td>
+          <td class="px-4 py-3"><div class="font-semibold">${escapeHTML(s.name)}</div><div class="text-slate-400">${escapeHTML(s.address || "")} | ${escapeHTML(s.phone)}</div></td>
+          <td class="px-4 py-3"><div>${escapeHTML(s.principal)}</div><div class="text-slate-400">ID: ${escapeHTML(s.principalId)} | Password: hidden</div></td>
+          <td class="px-4 py-3 font-mono text-emerald-400">${escapeHTML(s.razorpayId)}</td>
+          <td class="px-4 py-3">${escapeHTML((s.divisions || []).join(", "))}</td>
+          <td class="px-4 py-3">${escapeHTML(s.expiry)}</td>
+          <td class="px-4 py-3"><span class="px-2.5 py-1 rounded-full font-semibold ${s.status === "Active" ? "bg-emerald-500/20 text-emerald-400" : "bg-amber-500/20 text-amber-400"}">${escapeHTML(s.status)}</span></td>
           <td class="px-4 py-3 text-right space-x-1.5 whitespace-nowrap">
             <button onclick="toggleStatus(${i})" class="px-2.5 py-1 rounded-lg bg-amber-600/20 text-amber-300 hover:bg-amber-600 hover:text-white">${s.status === "Active" ? "Pause" : "Activate"}</button>
             <button onclick="editSchool(${i})" class="px-2.5 py-1 rounded-lg bg-indigo-600/20 text-indigo-300 hover:bg-indigo-600 hover:text-white">Edit</button>
@@ -274,7 +287,7 @@
     document.getElementById("schoolForm").addEventListener("submit", (e) => {
       e.preventDefault();
       const db = getDB();
-      const idx = parseInt(document.getElementById("editIndex").value);
+      const idx = Number.parseInt(document.getElementById("editIndex").value, 10);
       const data = {
         id: document.getElementById("schId").value.trim().toUpperCase(),
         name: document.getElementById("schName").value.trim(),
@@ -289,8 +302,27 @@
         expiry: document.getElementById("schExpiry").value,
         status: document.getElementById("schStatus").value
       };
-      if (idx >= 0) db.schools[idx] = data; else db.schools.push(data);
-      saveDB(db);
+      if (!data.id || !data.name || !data.principalId || !data.principalPass) {
+        alert("कृपया आवश्यक माहिती भरा.");
+        return;
+      }
+      const duplicate = db.schools.some((school, i) => i !== idx && String(school.id).toUpperCase() === data.id);
+      if (duplicate) {
+        alert("हा School ID आधीपासून वापरात आहे. वेगळा ID द्या.");
+        return;
+      }
+      if (idx >= 0 && db.schools[idx]) {
+        const oldId = db.schools[idx].id;
+        db.schools[idx] = data;
+        if (oldId !== data.id) {
+          for (const key of ["teachers", "students", "attendance", "mcqs", "notices", "leaves", "videos", "chats"]) {
+            db[key] = (db[key] || []).map(record => record.schoolId === oldId ? { ...record, schoolId: data.id } : record);
+          }
+        }
+      } else {
+        db.schools.push(data);
+      }
+      if (!saveDB(db)) return;
       resetForm();
       renderSchools();
       alert("शाळेची माहिती सेव्ह झाली!");
@@ -298,6 +330,7 @@
 
     function editSchool(i) {
       const s = getDB().schools[i];
+      if (!s) return;
       document.getElementById("editIndex").value = i;
       document.getElementById("schId").value = s.id;
       document.getElementById("schName").value = s.name;
@@ -315,15 +348,21 @@
     }
     function toggleStatus(i) {
       const db = getDB();
+      if (!db.schools[i]) return;
       db.schools[i].status = db.schools[i].status === "Active" ? "Paused" : "Active";
-      saveDB(db);
+      if (!saveDB(db)) return;
       renderSchools();
     }
     function deleteSchool(i) {
       if (!confirm("ही शाळा डिलीट करायची आहे का?")) return;
       const db = getDB();
+      if (!db.schools[i]) return;
+      const schoolId = db.schools[i].id;
       db.schools.splice(i, 1);
-      saveDB(db);
+      for (const key of ["teachers", "students", "attendance", "mcqs", "notices", "leaves", "videos", "chats"]) {
+        db[key] = (db[key] || []).filter(record => record.schoolId !== schoolId);
+      }
+      if (!saveDB(db)) return;
       renderSchools();
     }
     function resetForm() {

@@ -1,0 +1,32 @@
+SCHOOL AXIS ERP — PACKAGE QA REPORT
+====================================
+
+Brand update
+- Replaced visible SmartSchool brand labels with School Axis.
+- Added GO DIGITAL tagline to login and app/admin headers and footers.
+- Replaced PWA icons with the supplied logo artwork updated to SCHOOL AXIS / GO DIGITAL.
+- Updated PWA name, short name, metadata and cache version.
+
+Rules included
+- Firebase Realtime Database rules file included and referenced in firebase.json.
+- Firebase Cloud Storage rules file included and referenced in firebase.json.
+- Default rules do not grant unauthenticated public access.
+- Role-based access depends on trusted Firebase Authentication custom claims.
+- Marathi/English school rules template included.
+
+Automated checks (run during package build)
+- JSON parsing: firebase.json, manifest.json, database.rules.json, .firebaserc.
+- JavaScript syntax: language.js, firebase-init.js and inline page scripts.
+- HTML structure: both portal files parsed; script tags and element IDs inspected.
+- ZIP integrity: every member successfully tested after archive creation.
+- Assets: logo and PWA icons exist and are readable image files.
+
+Known limitations
+- Firebase Database / Storage operations are not connected to portal data yet.
+- Auth custom claims are not provisioned by this demo project.
+- UI localization is not a reviewed, complete translation of every screen in every language.
+- Demo login/localStorage model is not suitable for real student records.
+- Payments, live GPS and complete attendance remain demos/placeholders.
+
+Status: package checks passed. This does not certify the live Firebase project or
+replace testing with Firebase Emulator / Rules Playground before deployment.

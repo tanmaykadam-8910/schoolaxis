@@ -1,0 +1,33 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function signedIn() {
+      return request.auth != null;
+    }
+    function isSchoolMember(schoolId) {
+      return signedIn() && (
+        request.auth.token.role == 'super_admin' ||
+        request.auth.token.schoolId == schoolId
+      );
+    }
+    function canManageSchoolFiles(schoolId) {
+      return signedIn() && (
+        request.auth.token.role == 'super_admin' ||
+        (request.auth.token.schoolId == schoolId &&
+          (request.auth.token.role == 'principal' || request.auth.token.role == 'teacher'))
+      );
+    }
+    match /schools/{schoolId}/{allPaths=**} {
+      allow read: if isSchoolMember(schoolId);
+      allow write: if canManageSchoolFiles(schoolId) && (
+        request.resource == null ||
+        (request.resource.size < 10 * 1024 * 1024 &&
+          (request.resource.contentType.matches('image/.*') ||
+           request.resource.contentType == 'application/pdf'))
+      );
+    }
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

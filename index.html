@@ -5,11 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#4f46e5" />
   <link rel="manifest" href="manifest.json" />
-  <link rel="icon" type="image/png" href="./icon-192.webp" />
-  <title>SmartSchool ERP — School Portal</title>
+  <link rel="icon" type="image/webp" href="./icon-192.webp" />
+  <title>School Axis ERP — School Portal</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
   <script type="module" src="./firebase-init.js"></script>
+  <script src="./language.js" defer></script>
   <style>
     body { font-family: system-ui, -apple-system, sans-serif; background: #f1f5f9; color: #0f172a; }
     .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; }
@@ -22,18 +23,20 @@
   <div id="loginScreen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-indigo-950 via-slate-900 to-slate-900">
     <div class="card p-7 w-full max-w-md shadow-2xl">
       <div class="text-center mb-6">
-        <img src="./icon-192.webp" alt="SmartSchool" class="w-16 h-16 rounded-2xl mx-auto mb-3 shadow-md" />
-        <h1 class="text-2xl font-bold text-slate-900">SmartSchool Portal</h1>
+        <img src="./icon-192.webp" alt="School Axis — Go Digital" class="w-16 h-16 rounded-2xl mx-auto mb-3 shadow-md" />
+        <h1 class="text-2xl font-bold text-slate-900">School Axis</h1>
+        <p class="text-teal-700 text-xs font-bold tracking-[0.22em] mt-1">GO DIGITAL</p>
         <p class="text-slate-500 text-xs mt-1">Principal • Teacher • Student लॉगिन</p>
       </div>
+      <div data-language-picker class="mb-4 p-3 rounded-xl bg-slate-50 border" data-compact="false"></div>
 
       <form id="portalLoginForm" class="space-y-3.5">
         <div>
-          <label class="text-xs font-semibold text-slate-600 block mb-1">Role निवडा</label>
+          <label class="text-xs font-semibold text-slate-600 block mb-1">Role</label>
           <select id="roleSelect" class="font-semibold bg-white">
-            <option value="Principal">Principal (मुख्याध्यापक)</option>
-            <option value="Teacher">Teacher (शिक्षक)</option>
-            <option value="Student">Student (विद्यार्थी)</option>
+            <option value="Principal">Principal</option>
+            <option value="Teacher">Teacher</option>
+            <option value="Student">Student</option>
           </select>
         </div>
         <div>
@@ -49,7 +52,7 @@
           <input type="password" id="loginPass" placeholder="1234" required />
         </div>
         <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 rounded-xl transition">
-          लॉगिन करा (Sign In)
+          Login
         </button>
       </form>
 
@@ -64,12 +67,14 @@
   <div id="portalApp" class="hidden min-h-screen flex flex-col">
     <header class="bg-gradient-to-r from-slate-950 via-indigo-950 to-indigo-900 text-white px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 shadow-md sticky top-0 z-20">
       <div class="flex items-center gap-2.5">
-        <img src="./icon-192.webp" alt="Logo" class="w-9 h-9 rounded-xl border border-white/20" />
+        <img src="./icon-192.webp" alt="School Axis — Go Digital" class="w-9 h-9 rounded-xl border border-white/20" />
         <div>
           <h1 id="headerSchoolName" class="font-bold text-sm sm:text-base">School Name</h1>
           <p id="headerUserInfo" class="text-[11px] text-indigo-200"></p>
+          <p class="text-[9px] text-teal-300 font-bold tracking-[0.18em]">SCHOOL AXIS · GO DIGITAL</p>
         </div>
       </div>
+      <div data-language-picker class="min-w-28" data-compact="true"></div>
       <button onclick="logoutPortal()" class="bg-white/15 hover:bg-white/25 px-3.5 py-1.5 rounded-xl text-xs font-semibold">
         Logout
       </button>
@@ -81,8 +86,9 @@
       <button onclick="showTab('mcq')" class="px-3 py-2 rounded-xl hover:bg-slate-100">Weekly MCQ</button>
       <button onclick="showTab('notices')" class="px-3 py-2 rounded-xl hover:bg-slate-100">Notices</button>
       <button onclick="showTab('chat')" class="px-3 py-2 rounded-xl hover:bg-slate-100">Class Chat</button>
-      <button onclick="showTab('fees')" class="px-3 py-2 rounded-xl hover:bg-slate-100">Fees & Razorpay</button>
-      <button onclick="showTab('gps')" class="px-3 py-2 rounded-xl hover:bg-slate-100">GPS Bus (100m)</button>
+      <button onclick="showTab('fees')" class="px-3 py-2 rounded-xl hover:bg-slate-100">Fees</button>
+      <button onclick="showTab('gps')" class="px-3 py-2 rounded-xl hover:bg-slate-100">Bus GPS</button>
+      <button onclick="showTab('settings')" class="px-3 py-2 rounded-xl hover:bg-slate-100">Settings</button>
     </nav>
 
     <main class="p-4 sm:p-6 max-w-5xl mx-auto w-full flex-1 space-y-4">
@@ -100,14 +106,15 @@
 
       <section id="tab-attendance" class="tab-section hidden">
         <div class="card p-5 space-y-3">
-          <h2 class="text-base font-bold">विद्यार्थी हजेरी (Attendance)</h2>
+          <h2 class="text-base font-bold">Attendance</h2>
+          <p class="text-xs text-amber-700 font-semibold">Demo view only — attendance marking and reports are not connected yet.</p>
           <div id="attendanceBox" class="space-y-2 text-xs"></div>
         </div>
       </section>
 
       <section id="tab-mcq" class="tab-section hidden">
         <div class="card p-5 space-y-4">
-          <h2 class="text-base font-bold">Weekly MCQ Test (Auto-Check)</h2>
+          <h2 class="text-base font-bold">Weekly MCQ</h2>
           <div id="mcqTeacherBox" class="hidden p-4 bg-slate-50 rounded-xl border space-y-2.5">
             <p class="text-xs font-bold">शिक्षक: नवीन MCQ प्रश्न जोडा</p>
             <input type="text" id="mcqQ" placeholder="प्रश्न लिहा..." />
@@ -139,7 +146,7 @@
       <section id="tab-chat" class="tab-section hidden">
         <div class="card p-5 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <h2 class="text-base font-bold">WhatsApp-Style Class Chat (10th-A)</h2>
+            <h2 class="text-base font-bold">Class Chat</h2>
             <select id="chatModeSelect" onchange="changeChatMode()" class="w-auto text-xs hidden">
               <option value="ALL">All Allow (सर्वजण मेसेज करू शकतात)</option>
               <option value="ADMIN">Only Admin (फक्त शिक्षक/मुख्याध्यापक)</option>
@@ -155,7 +162,8 @@
 
       <section id="tab-fees" class="tab-section hidden">
         <div class="card p-5 space-y-4">
-          <h2 class="text-base font-bold">फी तपशील व Razorpay पेमेंट</h2>
+          <h2 class="text-base font-bold">Fees</h2>
+          <p class="text-xs text-amber-700 font-semibold">Demo figures only — real payment verification is not connected.</p>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
             <div class="p-4 bg-slate-50 rounded-xl border"><span class="text-slate-500">एकूण फी</span><p class="text-2xl font-bold mt-1">₹25,000</p></div>
             <div class="p-4 bg-emerald-50 rounded-xl border border-emerald-200"><span class="text-emerald-600">भरलेली फी</span><p id="feePaid" class="text-2xl font-bold text-emerald-700 mt-1">₹15,000</p></div>
@@ -163,25 +171,37 @@
           </div>
           <p class="text-xs text-slate-500">Linked Razorpay Key: <code id="rzpKeyDisplay" class="font-bold text-slate-800"></code></p>
           <button onclick="payFeeDemo()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2.5 rounded-xl text-xs font-semibold">
-            Razorpay ने ₹5,000 भरा (Demo)
+            Razorpay Payment Demo (no real payment)
           </button>
         </div>
       </section>
 
       <section id="tab-gps" class="tab-section hidden">
         <div class="card p-5 space-y-3">
-          <h2 class="text-base font-bold">GPS Bus Tracker (100 Meter Alert)</h2>
+          <h2 class="text-base font-bold">Bus GPS</h2>
           <div id="gpsAlertBox" class="hidden p-3.5 bg-amber-100 border border-amber-400 text-amber-900 rounded-xl text-xs font-bold">
             अलर्ट! स्कूल बस तुमच्या स्टॉपपासून ८० मीटर (१०० मीटरच्या आत) आली आहे!
           </div>
-          <p class="text-xs text-slate-600">बसचे सध्याचे अंतर: <strong id="busDistance">450</strong> मीटर</p>
+          <p class="text-xs text-amber-700 font-semibold">Demo simulation only — live GPS tracking is not connected.</p>
+          <p class="text-xs text-slate-600">Demo bus distance: <strong id="busDistance">450</strong> मीटर</p>
           <div class="flex gap-2">
             <button onclick="simulateBus(80)" class="bg-amber-500 text-white px-4 py-2 rounded-xl text-xs font-semibold">Simulate 80m (Alert)</button>
             <button onclick="simulateBus(450)" class="bg-slate-600 text-white px-4 py-2 rounded-xl text-xs font-semibold">Reset to 450m</button>
           </div>
         </div>
       </section>
+
+      <section id="tab-settings" class="tab-section hidden">
+        <div class="card p-5 space-y-3">
+          <h2 class="text-base font-bold">Settings</h2>
+          <p class="text-xs text-slate-600">Choose the language used for the School Axis interface. Your selection is saved on this device.</p>
+          <div data-language-picker class="max-w-md" data-compact="false"></div>
+          <p class="text-xs text-slate-500">२२ अनुसूचित भारतीय भाषांमधून निवड करा. विद्यार्थी/शिक्षकांनी लिहिलेला डेटा मूळ भाषेतच राहतो.</p>
+        </div>
+      </section>
+
     </main>
+    <footer class="text-center text-xs text-slate-500 py-4"><strong class="tracking-widest text-slate-700">SCHOOL AXIS</strong> · <span class="text-teal-700 font-semibold">GO DIGITAL</span></footer>
   </div>
 
   <script>
@@ -190,23 +210,55 @@
     }
 
     const DB_KEY = "smartschool_erp_db_v3";
-    let currentUser = null, currentSchool = null;
+    let currentUser = null, currentSchool = null, visibleMCQs = [];
 
-    function getDB() {
-      const raw = localStorage.getItem(DB_KEY);
-      if (raw) return JSON.parse(raw);
+    function createDefaultDB() {
       return {
-        schools: [{ id: "SCH001", name: "आदर्श विद्यामंदिर, पुणे", principal: "डॉ. सुनील कुलकर्णी", principalId: "PRIN01", principalPass: "1234", razorpayId: "rzp_test_Adarsh123", status: "Active" }],
+        schools: [{ id: "SCH001", name: "आदर्श विद्यामंदिर, पुणे", principal: "डॉ. सुनील कुलकर्णी", principalId: "PRIN01", principalPass: "1234", phone: "9822001122", email: "adarsh@school.edu.in", address: "हडपसर, पुणे", razorpayId: "rzp_test_Adarsh123", divisions: ["5th-A", "6th-A", "10th-A"], expiry: "2027-12-31", status: "Active" }],
         teachers: [{ schoolId: "SCH001", id: "TCH01", pass: "1234", name: "प्रा. स्नेहा देशमुख", subject: "गणित", classDiv: "10th-A" }],
         students: [{ schoolId: "SCH001", id: "STD01", pass: "1234", name: "आरव पाटील", classDiv: "10th-A", feeTotal: 25000, feePaid: 15000 }],
-        mcqs: [{ schoolId: "SCH001", q: "भारताची राजधानी कोणती?", A: "मुंबई", B: "नवी दिल्ली", C: "पुणे", D: "नागपूर", correct: "B" }],
-        notices: [{ schoolId: "SCH001", title: "वार्षिक स्नेहसंमेलन", body: "येत्या शनिवारी सकाळी ९ वाजता सर्व विद्यार्थ्यांनी गणवेशात उपस्थित राहावे.", date: "2026-12-30" }],
+        attendance: [],
+        mcqs: [{ schoolId: "SCH001", classDiv: "10th-A", q: "भारताची राजधानी कोणती?", A: "मुंबई", B: "नवी दिल्ली", C: "पुणे", D: "नागपूर", correct: "B" }],
+        notices: [{ schoolId: "SCH001", title: "वार्षिक स्नेहसंमेलन", target: "All", body: "येत्या शनिवारी सकाळी ९ वाजता सर्व विद्यार्थ्यांनी गणवेशात उपस्थित राहावे.", date: "2026-12-30" }],
+        leaves: [], videos: [],
         chats: [{ schoolId: "SCH001", classDiv: "10th-A", sender: "प्रा. स्नेहा देशमुख", role: "Teacher", text: "उद्या सकाळी ९ वाजता गणिताची टेस्ट आहे.", time: "10:30 AM" }],
         chatSettings: { "10th-A": "ALL" }
       };
     }
-    function saveDB(db) { localStorage.setItem(DB_KEY, JSON.stringify(db)); }
-
+    function normalizeDB(db) {
+      const defaults = createDefaultDB();
+      if (!db || typeof db !== "object" || Array.isArray(db)) return defaults;
+      for (const key of ["schools", "teachers", "students", "attendance", "mcqs", "notices", "leaves", "videos", "chats"]) {
+        if (!Array.isArray(db[key])) db[key] = defaults[key];
+      }
+      if (!db.chatSettings || typeof db.chatSettings !== "object") db.chatSettings = defaults.chatSettings;
+      return db;
+    }
+    function getDB() {
+      try {
+        const raw = localStorage.getItem(DB_KEY);
+        if (!raw) { const initial = createDefaultDB(); saveDB(initial); return initial; }
+        const db = normalizeDB(JSON.parse(raw));
+        saveDB(db);
+        return db;
+      } catch (error) {
+        try {
+          const old = localStorage.getItem(DB_KEY);
+          if (old) localStorage.setItem(DB_KEY + "_backup_" + Date.now(), old);
+        } catch (_) {}
+        const initial = createDefaultDB();
+        saveDB(initial);
+        console.error("School Axis data was unreadable; a backup was retained when possible.", error);
+        return initial;
+      }
+    }
+    function saveDB(db) {
+      try { localStorage.setItem(DB_KEY, JSON.stringify(db)); return true; }
+      catch (error) { console.error("Could not save School Axis data:", error); alert("डेटा सेव्ह झाला नाही. या डिव्हाइसवरील स्टोरेज तपासा."); return false; }
+    }
+    function escapeHTML(value) {
+      return String(value ?? "").replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+    }
     document.getElementById("roleSelect").addEventListener("change", (e) => {
       document.getElementById("userIdLabel").textContent = e.target.value + " ID *";
     });
@@ -216,19 +268,19 @@
       const db = getDB();
       const role = document.getElementById("roleSelect").value;
       const schId = document.getElementById("loginSchoolId").value.trim().toUpperCase();
-      const uId = document.getElementById("loginUserId").value.trim();
+      const uId = document.getElementById("loginUserId").value.trim().toUpperCase();
       const pass = document.getElementById("loginPass").value.trim();
       const sch = db.schools.find(s => s.id === schId);
       if (!sch) return alert("ही School ID सापडली नाही!");
       if (sch.status !== "Active") return alert("या शाळेचे सबस्क्रिप्शन Paused/बंद आहे. Super Admin शी संपर्क साधा.");
 
       let user = null;
-      if (role === "Principal" && sch.principalId === uId && sch.principalPass === pass) user = { role, name: sch.principal, id: uId };
+      if (role === "Principal" && String(sch.principalId || "").toUpperCase() === uId && sch.principalPass === pass) user = { role, name: sch.principal, id: uId };
       else if (role === "Teacher") {
-        const t = (db.teachers || []).find(x => x.schoolId === schId && x.id === uId && x.pass === pass);
+        const t = (db.teachers || []).find(x => x.schoolId === schId && String(x.id || "").toUpperCase() === uId && x.pass === pass);
         if (t) user = { role, name: t.name, id: t.id };
       } else if (role === "Student") {
-        const st = (db.students || []).find(x => x.schoolId === schId && x.id === uId && x.pass === pass);
+        const st = (db.students || []).find(x => x.schoolId === schId && String(x.id || "").toUpperCase() === uId && x.pass === pass);
         if (st) user = { role, name: st.name, id: st.id };
       }
       if (!user) return alert("चुकीचा ID किंवा Password!");
@@ -254,8 +306,11 @@
     });
 
     function logoutPortal() {
+      currentUser = null;
+      currentSchool = null;
       document.getElementById("portalApp").classList.add("hidden");
       document.getElementById("loginScreen").classList.remove("hidden");
+      document.getElementById("loginPass").value = "";
     }
     function showTab(name) {
       document.querySelectorAll(".tab-section").forEach(s => s.classList.add("hidden"));
@@ -264,9 +319,10 @@
 
     function renderAttendance() {
       const db = getDB();
-      document.getElementById("attendanceBox").innerHTML = (db.students || []).map(st => `
+      const students = (db.students || []).filter(st => st.schoolId === currentSchool?.id);
+      document.getElementById("attendanceBox").innerHTML = students.map(st => `
         <div class="p-3 bg-slate-50 rounded-xl border flex items-center justify-between">
-          <span class="font-bold">${st.name} (${st.id}) - ${st.classDiv}</span>
+          <span class="font-bold">${escapeHTML(st.name)} (${escapeHTML(st.id)}) - ${escapeHTML(st.classDiv)}</span>
           <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 font-semibold">Present ✓</span>
         </div>
       `).join("");
@@ -276,21 +332,23 @@
       const db = getDB();
       const q = document.getElementById("mcqQ").value.trim();
       if (!q) return;
-      db.mcqs.push({ schoolId: currentSchool.id, q, A: document.getElementById("mcqA").value, B: document.getElementById("mcqB").value, C: document.getElementById("mcqC").value, D: document.getElementById("mcqD").value, correct: document.getElementById("mcqCorrect").value });
+      db.mcqs = db.mcqs || [];
+      db.mcqs.push({ schoolId: currentSchool.id, classDiv: "10th-A", q, A: document.getElementById("mcqA").value.trim(), B: document.getElementById("mcqB").value.trim(), C: document.getElementById("mcqC").value.trim(), D: document.getElementById("mcqD").value.trim(), correct: document.getElementById("mcqCorrect").value });
       saveDB(db);
       document.getElementById("mcqQ").value = "";
       renderMCQs();
     }
     function renderMCQs() {
-      const mcqs = getDB().mcqs || [];
-      document.getElementById("mcqList").innerHTML = mcqs.map((m, i) => `
+      const db = getDB();
+      visibleMCQs = (db.mcqs || []).filter(m => m.schoolId === currentSchool?.id);
+      document.getElementById("mcqList").innerHTML = visibleMCQs.map((m, i) => `
         <div class="p-3.5 border rounded-xl bg-slate-50 text-xs">
-          <div class="font-bold mb-2">Q${i+1}. ${m.q}</div>
+          <div class="font-bold mb-2">Q${i+1}. ${escapeHTML(m.q)}</div>
           <div class="grid grid-cols-2 gap-1.5 mb-2">
-            <label><input type="radio" name="ans${i}" value="A" class="w-auto mr-1"/> A) ${m.A}</label>
-            <label><input type="radio" name="ans${i}" value="B" class="w-auto mr-1"/> B) ${m.B}</label>
-            <label><input type="radio" name="ans${i}" value="C" class="w-auto mr-1"/> C) ${m.C}</label>
-            <label><input type="radio" name="ans${i}" value="D" class="w-auto mr-1"/> D) ${m.D}</label>
+            <label><input type="radio" name="ans${i}" value="A" class="w-auto mr-1"/> A) ${escapeHTML(m.A)}</label>
+            <label><input type="radio" name="ans${i}" value="B" class="w-auto mr-1"/> B) ${escapeHTML(m.B)}</label>
+            <label><input type="radio" name="ans${i}" value="C" class="w-auto mr-1"/> C) ${escapeHTML(m.C)}</label>
+            <label><input type="radio" name="ans${i}" value="D" class="w-auto mr-1"/> D) ${escapeHTML(m.D)}</label>
           </div>
           <button onclick="checkMCQ(${i})" class="bg-emerald-600 text-white px-3 py-1 rounded-lg font-semibold">Submit & Auto Check</button>
           <span id="res${i}" class="ml-2 font-bold"></span>
@@ -299,7 +357,8 @@
     function checkMCQ(i) {
       const sel = document.querySelector(`input[name="ans${i}"]:checked`);
       if (!sel) return alert("कृपया पर्याय निवडा!");
-      const m = getDB().mcqs[i];
+      const m = visibleMCQs[i];
+      if (!m) return;
       const res = document.getElementById("res" + i);
       res.textContent = sel.value === m.correct ? "बरोबर! (+1 Mark)" : `चुकीचे! बरोबर उत्तर: ${m.correct}`;
       res.className = sel.value === m.correct ? "ml-2 font-bold text-emerald-600" : "ml-2 font-bold text-rose-600";
@@ -310,6 +369,7 @@
       const title = document.getElementById("noticeTitle").value.trim();
       const body = document.getElementById("noticeBody").value.trim();
       if (!title || !body) return;
+      db.notices = db.notices || [];
       db.notices.unshift({ schoolId: currentSchool.id, title, body, date: new Date().toISOString().split("T")[0] });
       saveDB(db);
       document.getElementById("noticeTitle").value = "";
@@ -317,34 +377,42 @@
       renderNotices();
     }
     function renderNotices() {
-      document.getElementById("noticeList").innerHTML = (getDB().notices || []).map(n => `
+      const notices = (getDB().notices || []).filter(n => n.schoolId === currentSchool?.id);
+      document.getElementById("noticeList").innerHTML = notices.map(n => `
         <div class="p-3 bg-slate-50 rounded-xl border">
-          <div class="flex justify-between font-bold"><span>${n.title}</span><span class="text-slate-400 font-normal">${n.date}</span></div>
-          <p class="text-slate-600 mt-1">${n.body}</p>
+          <div class="flex justify-between font-bold"><span>${escapeHTML(n.title)}</span><span class="text-slate-400 font-normal">${escapeHTML(n.date)}</span></div>
+          <p class="text-slate-600 mt-1">${escapeHTML(n.body)}</p>
         </div>`).join("");
     }
 
     function renderChat() {
       const db = getDB();
-      document.getElementById("chatModeSelect").value = db.chatSettings?.["10th-A"] || "ALL";
-      document.getElementById("chatMessages").innerHTML = (db.chats || []).map(c => `
+      const chatSettingKey = `${currentSchool?.id || ""}:10th-A`;
+      document.getElementById("chatModeSelect").value = db.chatSettings?.[chatSettingKey] || db.chatSettings?.["10th-A"] || "ALL";
+      const messages = (db.chats || []).filter(c => c.schoolId === currentSchool?.id && (c.classDiv || "10th-A") === "10th-A");
+      document.getElementById("chatMessages").innerHTML = messages.map(c => `
         <div class="p-2.5 rounded-xl bg-white border">
-          <div class="font-bold text-indigo-700">${c.sender} (${c.role}) <span class="text-slate-400 font-normal">${c.time}</span></div>
-          <div>${c.text}</div>
+          <div class="font-bold text-indigo-700">${escapeHTML(c.sender)} (${escapeHTML(c.role)}) <span class="text-slate-400 font-normal">${escapeHTML(c.time)}</span></div>
+          <div>${escapeHTML(c.text)}</div>
         </div>`).join("");
     }
     function changeChatMode() {
       const db = getDB();
-      db.chatSettings["10th-A"] = document.getElementById("chatModeSelect").value;
+      db.chatSettings = db.chatSettings || {};
+      const chatSettingKey = `${currentSchool?.id || ""}:10th-A`;
+      db.chatSettings[chatSettingKey] = document.getElementById("chatModeSelect").value;
       saveDB(db);
     }
     function sendChat() {
       const db = getDB();
-      if (db.chatSettings?.["10th-A"] === "ADMIN" && currentUser.role === "Student") {
+      const chatSettingKey = `${currentSchool?.id || ""}:10th-A`;
+      const chatMode = db.chatSettings?.[chatSettingKey] || db.chatSettings?.["10th-A"] || "ALL";
+      if (chatMode === "ADMIN" && currentUser.role === "Student") {
         return alert("फक्त Admin (Teacher/Principal) मेसेज पाठवू शकतात!");
       }
       const txt = document.getElementById("chatInput").value.trim();
       if (!txt) return;
+      db.chats = db.chats || [];
       db.chats.push({ schoolId: currentSchool.id, classDiv: "10th-A", sender: currentUser.name, role: currentUser.role, text: txt, time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) });
       saveDB(db);
       document.getElementById("chatInput").value = "";
@@ -352,9 +420,7 @@
     }
 
     function payFeeDemo() {
-      alert(`Razorpay (${currentSchool.razorpayId}) द्वारे ₹5,000 पेमेंट यशस्वी! (Demo)`);
-      document.getElementById("feePaid").textContent = "₹20,000";
-      document.getElementById("feeRem").textContent = "₹5,000";
+      alert("ही फक्त Demo स्क्रीन आहे. कोणतेही Razorpay पेमेंट झालेले नाही आणि फी रेकॉर्ड बदललेला नाही.");
     }
     function simulateBus(dist) {
       document.getElementById("busDistance").textContent = dist;

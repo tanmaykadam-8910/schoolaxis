@@ -1,9 +1,9 @@
 {
-  "name": "SmartSchool ERP - School Portal",
-  "short_name": "SmartSchool",
-  "description": "School Management System for Principal, Teachers, and Students.",
-  "start_url": "/index.html",
-  "scope": "/",
+  "name": "School Axis ERP - Go Digital",
+  "short_name": "School Axis",
+  "description": "School Axis - Go Digital. School management portal for principals, teachers and students.",
+  "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#0f172a",
@@ -24,8 +24,8 @@
   ],
   "shortcuts": [
     {
-      "name": "Super Admin Portal",
-      "short_name": "Super Admin",
+      "name": "School Axis Super Admin Portal",
+      "short_name": "Admin",
       "url": "/super-admin.html"
     }
   ]

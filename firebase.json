@@ -5,17 +5,39 @@
       "firebase.json",
       "**/.*",
       "**/node_modules/**",
-      "README_PUBLISH.txt"
+      "README_PUBLISH.txt",
+      "database.rules.json",
+      "storage.rules",
+      ".firebaserc",
+      "FIREBASE_RULES_GUIDE_MR.md",
+      "SCHOOL_RULES_TEMPLATE_MR_EN.md",
+      "QA_REPORT.txt"
     ],
     "headers": [
       {
         "source": "/service-worker.js",
-        "headers": [{ "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate" }]
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache, no-store, must-revalidate"
+          }
+        ]
       },
       {
         "source": "/manifest.json",
-        "headers": [{ "key": "Content-Type", "value": "application/manifest+json" }]
+        "headers": [
+          {
+            "key": "Content-Type",
+            "value": "application/manifest+json"
+          }
+        ]
       }
     ]
+  },
+  "database": {
+    "rules": "database.rules.json"
+  },
+  "storage": {
+    "rules": "storage.rules"
   }
 }
