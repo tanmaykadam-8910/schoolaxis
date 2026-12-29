@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f172a" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="./icon-192.webp" />
+  <title>SmartSchool ERP — Super Admin Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <script type="module" src="./firebase-init.js"></script>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #f8fafc; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 16px; }
+    input, select, textarea { background: #0f172a; border: 1px solid #475569; color: #fff; border-radius: 10px; padding: 9px 12px; width: 100%; font-size: 13px; }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: #6366f1; }
+  </style>
+</head>
+<body class="min-h-screen">
+
+  <!-- Super Admin Login -->
+  <div id="loginScreen" class="min-h-screen flex items-center justify-center p-4">
+    <div class="card p-8 w-full max-w-md shadow-2xl">
+      <div class="text-center mb-6">
+        <img src="./icon-192.webp" alt="SmartSchool" class="w-16 h-16 rounded-2xl mx-auto mb-3 shadow-lg border border-indigo-500/40" />
+        <h1 class="text-2xl font-bold">SmartSchool Super Admin</h1>
+        <p class="text-slate-400 text-xs mt-1">हे अ‍ॅप फक्त सिस्टम मालकासाठी (Owner) सुरक्षित आहे</p>
+      </div>
+      <form id="loginForm" class="space-y-4">
+        <div>
+          <label class="block text-xs text-slate-300 mb-1">Admin ID</label>
+          <input type="text" id="adminId" placeholder="admin" required />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-300 mb-1">Password</label>
+          <input type="password" id="adminPass" placeholder="admin123" required />
+        </div>
+        <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-semibold py-2.5 rounded-xl transition">
+          लॉगिन करा (Login)
+        </button>
+      </form>
+      <div class="mt-4 p-3 bg-slate-900/70 rounded-xl text-xs text-slate-400 border border-slate-700">
+        <strong>Demo Credentials:</strong> ID: <code class="text-indigo-400">admin</code> | Password: <code class="text-indigo-400">admin123</code>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dashboard -->
+  <div id="dashboard" class="hidden min-h-screen flex flex-col">
+    <header class="bg-slate-900 border-b border-slate-800 px-6 py-4 flex flex-wrap items-center justify-between gap-4 sticky top-0 z-20">
+      <div class="flex items-center gap-3">
+        <img src="./icon-192.webp" alt="Logo" class="w-10 h-10 rounded-xl border border-indigo-500/30" />
+        <div>
+          <h1 class="font-bold text-lg">SmartSchool Super Admin Panel</h1>
+          <p class="text-xs text-slate-400">School Management • Subscription • Divisions • Razorpay</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-3">
+        <span class="text-xs bg-emerald-500/20 text-emerald-400 px-3 py-1 rounded-full border border-emerald-500/30">
+          <i class="fa-solid fa-database mr-1"></i> Offline Sync Active
+        </span>
+        <button onclick="logout()" class="bg-rose-600/20 hover:bg-rose-600 text-rose-300 hover:text-white px-4 py-1.5 rounded-xl text-xs font-semibold transition">
+          Logout
+        </button>
+      </div>
+    </header>
+
+    <main class="p-6 max-w-7xl mx-auto w-full space-y-6 flex-1">
+      <!-- KPIs -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="card p-5">
+          <p class="text-slate-400 text-xs uppercase font-semibold">एकूण शाळा (Total Schools)</p>
+          <p id="statTotal" class="text-3xl font-bold mt-1">0</p>
+        </div>
+        <div class="card p-5">
+          <p class="text-slate-400 text-xs uppercase font-semibold">सुरू शाळा (Active)</p>
+          <p id="statActive" class="text-3xl font-bold text-emerald-400 mt-1">0</p>
+        </div>
+        <div class="card p-5">
+          <p class="text-slate-400 text-xs uppercase font-semibold">बंद / Paused शाळा</p>
+          <p id="statPaused" class="text-3xl font-bold text-amber-400 mt-1">0</p>
+        </div>
+      </div>
+
+      <!-- Add / Edit School -->
+      <div class="card p-6">
+        <h2 class="text-base font-bold mb-4 flex items-center gap-2">
+          <i class="fa-solid fa-school text-indigo-400"></i>
+          नवीन शाळा जोडा / माहिती बदला (Add / Edit School)
+        </h2>
+        <form id="schoolForm" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <input type="hidden" id="editIndex" value="-1" />
+          <div>
+            <label class="text-xs text-slate-400 block mb-1">School ID *</label>
+            <input type="text" id="schId" placeholder="SCH001" required />
+          </div>
+          <div>
+            <label class="text-xs text-slate-400 block mb-1">शाळेचे नाव (School Name) *</label>
+            <input type="text" id="schName" placeholder="आदर्श विद्यामंदिर, पुणे" required />
+          </div>
+          <div>
+            <label class="text-xs text-slate-400 block mb-1">Principal चे नाव *</label>
+            <input type="text" id="schPrincipal" placeholder="डॉ. सुनील कुलकर्णी" required />
+          </div>
+          <div>
+            <label class="text-xs text-slate-400 block mb-1">Principal Login ID *</label>
+            <input type="text" id="schPrincipalId" placeholder="PRIN01" required />
+          </div>
+          <div>
+            <label class="text-xs text-slate-400 block mb-1">Principal Password *</label>
+            <input type="text" id="schPrincipalPass" placeholder="1234" required />
+          </div>
+          <div>
+            <label class="text-xs text-slate-400 block mb-1">संपर्क नंबर (Phone) *</label>
+            <input type="text" id="schPhone" placeholder="9822001122" required />
+          </div>
+          <div>
+            <label class="text-xs text-slate-400 block mb-1">ईमेल (Email)</label>
+            <input type="email" id="schEmail" placeholder="school@example.com" />
+          </div>
+          <div>
+            <label class="text-xs text-slate-400 block mb-1">पत्ता (Address)</label>
+            <input type="text" id="schAddress" placeholder="हडपसर, पुणे" />
+          </div>
+          <div>
+            <label class="text-xs text-slate-400 block mb-1">Razorpay Key ID (फी पेमेंटसाठी) *</label>
+            <input type="text" id="schRazorpay" placeholder="rzp_test_xxxxxxxx" required />
+          </div>
+          <div>
+            <label class="text-xs text-slate-400 block mb-1">तुकड्या / Divisions (comma separated)</label>
+            <input type="text" id="schDivisions" placeholder="5th-A, 6th-A, 10th-A" />
+          </div>
+          <div>
+            <label class="text-xs text-slate-400 block mb-1">सबस्क्रिप्शन अंतिम तारीख (Expiry Date) *</label>
+            <input type="date" id="schExpiry" required />
+          </div>
+          <div>
+            <label class="text-xs text-slate-400 block mb-1">स्टेटस (Status)</label>
+            <select id="schStatus">
+              <option value="Active">Active (सुरू)</option>
+              <option value="Paused">Paused (बंद)</option>
+            </select>
+          </div>
+          <div class="md:col-span-2 lg:col-span-3 flex gap-3 pt-2">
+            <button type="submit" class="bg-indigo-600 hover:bg-indigo-500 px-6 py-2.5 rounded-xl font-semibold text-xs">
+              <i class="fa-solid fa-floppy-disk mr-1"></i> शाळा सेव्ह करा
+            </button>
+            <button type="button" onclick="resetForm()" class="bg-slate-700 hover:bg-slate-600 px-5 py-2.5 rounded-xl text-xs font-semibold">
+              Clear
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Schools Table -->
+      <div class="card p-6 overflow-x-auto">
+        <h2 class="text-base font-bold mb-4">नोंदणीकृत शाळांची यादी (Registered Schools)</h2>
+        <table class="w-full text-xs text-left">
+          <thead class="uppercase bg-slate-900 text-slate-400">
+            <tr>
+              <th class="px-4 py-3">School ID</th>
+              <th class="px-4 py-3">नाव व पत्ता</th>
+              <th class="px-4 py-3">Principal ID / Pass</th>
+              <th class="px-4 py-3">Razorpay ID</th>
+              <th class="px-4 py-3">Divisions</th>
+              <th class="px-4 py-3">Expiry</th>
+              <th class="px-4 py-3">Status</th>
+              <th class="px-4 py-3 text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="schoolTableBody" class="divide-y divide-slate-800"></tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    if ("serviceWorker" in navigator && window.location.protocol.startsWith("http")) {
+      navigator.serviceWorker.register("./service-worker.js").catch(() => {});
+    }
+
+    const DB_KEY = "smartschool_erp_db_v3";
+    function getDB() {
+      const raw = localStorage.getItem(DB_KEY);
+      if (raw) return JSON.parse(raw);
+      const initial = {
+        schools: [
+          {
+            id: "SCH001",
+            name: "आदर्श विद्यामंदिर, पुणे",
+            principal: "डॉ. सुनील कुलकर्णी",
+            principalId: "PRIN01",
+            principalPass: "1234",
+            phone: "9822001122",
+            email: "adarsh@school.edu.in",
+            address: "हडपसर, पुणे",
+            razorpayId: "rzp_test_Adarsh123",
+            divisions: ["5th-A", "6th-A", "10th-A"],
+            expiry: "2027-12-31",
+            status: "Active"
+          }
+        ],
+        teachers: [
+          { schoolId: "SCH001", id: "TCH01", pass: "1234", name: "प्रा. स्नेहा देशमुख", subject: "गणित (Maths)", roleType: "Subject Teacher", classDiv: "10th-A" }
+        ],
+        students: [
+          { schoolId: "SCH001", id: "STD01", pass: "1234", name: "आरव पाटील", classDiv: "10th-A", feeTotal: 25000, feePaid: 15000, issuedItems: "Maths Textbook, Lab Coat", libraryBooks: "Marathi Vyakaran" }
+        ],
+        attendance: [],
+        mcqs: [
+          { schoolId: "SCH001", classDiv: "10th-A", q: "भारताची राजधानी कोणती?", A: "मुंबई", B: "नवी दिल्ली", C: "पुणे", D: "नागपूर", correct: "B" }
+        ],
+        notices: [
+          { schoolId: "SCH001", title: "वार्षिक स्नेहसंमेलन", target: "All", body: "येत्या शनिवारी सकाळी ९ वाजता सर्व विद्यार्थ्यांनी गणवेशात उपस्थित राहावे.", date: "2026-12-30" }
+        ],
+        leaves: [],
+        videos: [],
+        chats: [
+          { schoolId: "SCH001", classDiv: "10th-A", sender: "प्रा. स्नेहा देशमुख", role: "Teacher", text: "उद्या सकाळी ९ वाजता गणिताची टेस्ट आहे.", time: "10:30 AM" }
+        ],
+        chatSettings: { "10th-A": "ALL" }
+      };
+      localStorage.setItem(DB_KEY, JSON.stringify(initial));
+      return initial;
+    }
+    function saveDB(db) { localStorage.setItem(DB_KEY, JSON.stringify(db)); }
+
+    document.getElementById("loginForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (document.getElementById("adminId").value.trim() === "admin" && document.getElementById("adminPass").value.trim() === "admin123") {
+        document.getElementById("loginScreen").classList.add("hidden");
+        document.getElementById("dashboard").classList.remove("hidden");
+        renderSchools();
+      } else {
+        alert("चुकीचा Admin ID किंवा Password!");
+      }
+    });
+
+    function logout() {
+      document.getElementById("dashboard").classList.add("hidden");
+      document.getElementById("loginScreen").classList.remove("hidden");
+    }
+
+    function renderSchools() {
+      const db = getDB();
+      const tbody = document.getElementById("schoolTableBody");
+      tbody.innerHTML = "";
+      let activeCount = 0, pausedCount = 0;
+      db.schools.forEach((s, i) => {
+        if (s.status === "Active") activeCount++; else pausedCount++;
+        const tr = document.createElement("tr");
+        tr.className = "hover:bg-slate-800/50";
+        tr.innerHTML = `
+          <td class="px-4 py-3 font-mono font-bold text-indigo-400">${s.id}</td>
+          <td class="px-4 py-3"><div class="font-semibold">${s.name}</div><div class="text-slate-400">${s.address || ""} | ${s.phone}</div></td>
+          <td class="px-4 py-3"><div>${s.principal}</div><div class="text-slate-400">ID: ${s.principalId} | Pass: ${s.principalPass}</div></td>
+          <td class="px-4 py-3 font-mono text-emerald-400">${s.razorpayId}</td>
+          <td class="px-4 py-3">${(s.divisions || []).join(", ")}</td>
+          <td class="px-4 py-3">${s.expiry}</td>
+          <td class="px-4 py-3"><span class="px-2.5 py-1 rounded-full font-semibold ${s.status === "Active" ? "bg-emerald-500/20 text-emerald-400" : "bg-amber-500/20 text-amber-400"}">${s.status}</span></td>
+          <td class="px-4 py-3 text-right space-x-1.5 whitespace-nowrap">
+            <button onclick="toggleStatus(${i})" class="px-2.5 py-1 rounded-lg bg-amber-600/20 text-amber-300 hover:bg-amber-600 hover:text-white">${s.status === "Active" ? "Pause" : "Activate"}</button>
+            <button onclick="editSchool(${i})" class="px-2.5 py-1 rounded-lg bg-indigo-600/20 text-indigo-300 hover:bg-indigo-600 hover:text-white">Edit</button>
+            <button onclick="deleteSchool(${i})" class="px-2.5 py-1 rounded-lg bg-rose-600/20 text-rose-300 hover:bg-rose-600 hover:text-white">Delete</button>
+          </td>`;
+        tbody.appendChild(tr);
+      });
+      document.getElementById("statTotal").textContent = db.schools.length;
+      document.getElementById("statActive").textContent = activeCount;
+      document.getElementById("statPaused").textContent = pausedCount;
+    }
+
+    document.getElementById("schoolForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const db = getDB();
+      const idx = parseInt(document.getElementById("editIndex").value);
+      const data = {
+        id: document.getElementById("schId").value.trim().toUpperCase(),
+        name: document.getElementById("schName").value.trim(),
+        principal: document.getElementById("schPrincipal").value.trim(),
+        principalId: document.getElementById("schPrincipalId").value.trim(),
+        principalPass: document.getElementById("schPrincipalPass").value.trim(),
+        phone: document.getElementById("schPhone").value.trim(),
+        email: document.getElementById("schEmail").value.trim(),
+        address: document.getElementById("schAddress").value.trim(),
+        razorpayId: document.getElementById("schRazorpay").value.trim(),
+        divisions: document.getElementById("schDivisions").value.split(",").map(x => x.trim()).filter(Boolean),
+        expiry: document.getElementById("schExpiry").value,
+        status: document.getElementById("schStatus").value
+      };
+      if (idx >= 0) db.schools[idx] = data; else db.schools.push(data);
+      saveDB(db);
+      resetForm();
+      renderSchools();
+      alert("शाळेची माहिती सेव्ह झाली!");
+    });
+
+    function editSchool(i) {
+      const s = getDB().schools[i];
+      document.getElementById("editIndex").value = i;
+      document.getElementById("schId").value = s.id;
+      document.getElementById("schName").value = s.name;
+      document.getElementById("schPrincipal").value = s.principal;
+      document.getElementById("schPrincipalId").value = s.principalId;
+      document.getElementById("schPrincipalPass").value = s.principalPass;
+      document.getElementById("schPhone").value = s.phone;
+      document.getElementById("schEmail").value = s.email || "";
+      document.getElementById("schAddress").value = s.address || "";
+      document.getElementById("schRazorpay").value = s.razorpayId;
+      document.getElementById("schDivisions").value = (s.divisions || []).join(", ");
+      document.getElementById("schExpiry").value = s.expiry;
+      document.getElementById("schStatus").value = s.status;
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    function toggleStatus(i) {
+      const db = getDB();
+      db.schools[i].status = db.schools[i].status === "Active" ? "Paused" : "Active";
+      saveDB(db);
+      renderSchools();
+    }
+    function deleteSchool(i) {
+      if (!confirm("ही शाळा डिलीट करायची आहे का?")) return;
+      const db = getDB();
+      db.schools.splice(i, 1);
+      saveDB(db);
+      renderSchools();
+    }
+    function resetForm() {
+      document.getElementById("schoolForm").reset();
+      document.getElementById("editIndex").value = -1;
+    }
+  </script>
+</body>
+</html>

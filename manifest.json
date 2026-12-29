@@ -1,0 +1,32 @@
+{
+  "name": "SmartSchool ERP - School Portal",
+  "short_name": "SmartSchool",
+  "description": "School Management System for Principal, Teachers, and Students.",
+  "start_url": "/index.html",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f172a",
+  "theme_color": "#4f46e5",
+  "icons": [
+    {
+      "src": "./icon-192.webp",
+      "sizes": "192x192",
+      "type": "image/webp",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.webp",
+      "sizes": "512x512",
+      "type": "image/webp",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Super Admin Portal",
+      "short_name": "Super Admin",
+      "url": "/super-admin.html"
+    }
+  ]
+}
