@@ -1,49 +1,59 @@
-# School Axis ERP — Feature and Integration Status
+# School Axis — Integration Setup Matrix
 
-This guide distinguishes the source-code features included in this ZIP from integrations that still need provider accounts, hardware, configuration or acceptance testing.
+| Integration | Code / endpoint | Required setup | Live verification |
+|---|---|---|---|
+| Firebase Phone OTP | `portal-auth.js`, Cloud Functions | Enable Phone provider, SMS region, authorized domains, quotas and custom claims | Not performed in this build |
+| Razorpay | `functions/index.js`, `functions/extended.js`, public admission checkout | Key ID in Super Admin config; `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET` in Functions secrets; deploy webhook | Test-mode test required |
+| Admission CRM follow-up | `runAdmissionFollowups` (daily 09:00 IST) | Set follow-up date in enquiry/application; recipient must explicitly opt in to SMS or WhatsApp; provider credentials required | Not performed |
+| MSG91 SMS | `sendMsg91`, scheduled reminders and dispatch callables | `MSG91_AUTH_KEY`, `MSG91_TEMPLATE_ID`, `MSG91_SENDER_ID`; DLT approved template and vars | Not performed |
+| WhatsApp Business | `sendWhatsAppTemplate` | `META_WA_ACCESS_TOKEN` secret; Super Admin sets Phone Number ID, approved template name, language and Graph API version | Not performed |
+| FCM Web Push | `firebase-messaging-sw.js`, `advanced-services.js` | Firebase Cloud Messaging enabled; generate Web Push VAPID key; save public key in Integrations; user grants browser notification permission | Not performed |
+| RFID attendance | `rfidAttendanceWebhook` | Register device, one-time device key; reader bridge sends HTTPS POST with timestamp + unique nonce; map `rfidUid` on student/staff record | Sample sender included; no reader hardware supplied |
+| Live bus tracking | `driverUpdateLiveLocation`, `getLiveBusLocation` | Route with driver UID, stopsJson coordinates, assign `routeId` to student profiles; driver grants GPS permission | Browser foreground flow only; no background guarantee |
+| Scheduled fee | `runDailyFeeMaintenance` | Deploy Cloud Scheduler functions; set SMS/WA secrets; enter fee due date/late fee settings; ensure notice consent | Not performed |
+| Daily backup | `dailyCloudBackup` | Storage bucket, Storage rules, Cloud Scheduler; use supported Firebase billing plan; check status and perform restore drill | Not performed |
+| Tally | CSV + draft XML export | Confirm chart of accounts, ledger names, GST/tax treatment; test-import in non-production company | No direct Tally API sync |
+| Android / iOS | `mobile/` Capacitor project starter | Node 22+, npm install, Android Studio; iOS requires macOS/Xcode; create native projects, configure plugins, signing and stores | No APK/IPA generated |
 
-## Implemented in source (deployment and role testing required)
+## Firebase Functions secrets and SDK versions
 
-- English first-run language default; language picker contains English plus the 22 Eighth Schedule languages. Translations are partial and missing text falls back to its source/English string.
-- Firebase phone OTP login for school users and Super Admin. A Super Admin custom claim is required for the separate Super Admin portal.
-- School provisioning, Principal account assignment, school status control, user account creation/activation/deactivation and session revocation.
-- Principal can create Teacher accounts and deactivate/reactivate them. Login recovery is registered-phone OTP; there is no readable password field or password store.
-- Super Admin `View School`: view profile, all school user accounts and module counts; browse/edit/delete records in all server-allowlisted module collections; edit the school profile; view the recent audit log. The record browser returns at most the latest 100 rows per collection per request.
-- 31 allowlisted school collections with role-checked Cloud Function operations and audit logging.
-- Admission CRM, admissions record, GR/APAAR/UDISE+ student profile, certificates/ID card records and Principal student promotion.
-- Fee heads, installments, invoices, payment entries, discounts/concession/late-fee fields, Razorpay checkout for fee invoices, digital receipt records and expenses.
-- Razorpay monthly/yearly school and student subscription checkout. Server checks HMAC signature and captured payment status; verified orders extend expiry once. Signed webhook is idempotent by order ID.
-- Attendance records, exam schedules, hall tickets, marks, report cards, timetable/proxy records, homework, quiz questions, notices, parent messages and school rules.
-- Transport route/stop records and manual one-time GPS coordinate capture from an authorized driver's browser.
-- HR/staff, salary/payroll records, leave requests/approval status, library catalogue/loans, inventory, visitors/gate passes.
-- School website with published pages, gallery, careers, rules, notices and public admission enquiry submission.
-- CSV exports for fee and expense data to prepare a Tally import; no direct Tally sync.
-- Print / Save as PDF actions for relevant record types.
+This package targets Node.js 22 with `firebase-admin` 14.7.0 and `firebase-functions` 7.4.1. Install dependencies from the `functions` directory before deployment. The Admin SDK package currently lists Node.js 22+ support and Firebase recommends regularly updating the Functions/Admin SDKs.
 
-## Not live / requires further implementation or third-party setup
+```bash
+cd functions
+npm install
+cd ..
+firebase deploy --only functions
+```
 
-| Requested feature | Current state in this ZIP | Remaining work |
-|---|---|---|
-| WhatsApp Business follow-up, reminders and bulk alerts | Not connected | Meta Business verification, approved templates, phone-number ID, secure secrets, consent/unsubscribe and delivery/retry logging |
-| SMS fee reminders / absence messages | Not connected | DLT registration, approved sender/template IDs, provider credentials and delivery tests |
-| Push notifications | Not connected | FCM web push/VAPID configuration, device tokens, permission and notification service |
-| Online public admission with document upload and application-fee payment | Public enquiry form + staff admission records / protected signed-in uploads | Parent OTP application workflow, anonymous-safe upload flow, application fee order/verification, status notifications |
-| Automatic fee calculations, installment creation, late fee and sibling/RTE rules | Manual fields and invoice records | School fee policy engine, due-date scheduler, concession eligibility and reconciliation tests |
-| Bulk one-click attendance and automatic parent alert | Attendance records can be entered | Class rosters, bulk submission, daily close workflow and SMS/WhatsApp provider |
-| Biometric / RFID attendance | Not connected | Compatible device, vendor protocol/SDK, secure bridge and UID matching |
-| Automatic board-specific report-card calculations | Mark/report-card records and print layouts | Board/class-wise grading schema, weightage, remarks and school validation |
-| Student online quiz attempt and auto-scoring | MCQ questions can be stored | Student attempt UI, timing, attempt limit, server scoring and result review |
-| Continuous bus GPS and stop-arrival 5-minute alerts | Manual one-time GPS coordinate capture only | Driver background-location app, live stream, geofence, parent consent and alert provider |
-| Direct Tally integration | CSV exports only | Target Tally format/API, test company, mapping and reconciliation |
-| Payroll auto-calculation from attendance and leave | Staff, leave and payroll records | Salary policies, CL/SL/LWP balance, deductions, tax/statutory setup and payslip review |
-| Barcode scanner integration | Barcode fields exist | Camera/scanner support, ISBN lookup, device testing and issue/return workflow automation |
-| Native Android/iOS apps | Installable responsive PWA | Separate native build, signing, device testing and store publishing |
-| Official digitally signed certificates | Printable certificate records | Approved templates, serial numbering, authorized signature and verification process |
 
-## Security notes
+From the project root (Firebase CLI login and project selection required):
 
-- Super Admin may administer user accounts and view/edit school records but cannot view old passwords. Passwords are not stored. All roles sign in with phone OTP.
-- The Super Admin school viewer excludes password/secret/token-like fields and writes view/edit/delete events to the school's audit log.
-- Database module records are not directly readable or writable from the browser; Cloud Functions enforce tenant and role checks. Still test the rules and every role in the Firebase Emulator before production.
-- Protected uploads accept image/PDF files under 10 MB using school-specific Storage paths. Do not upload Aadhaar or sensitive documents unless there is a lawful need and strict access/retention controls.
-- Keep Razorpay Secret, webhook secret, service account JSON, SMS/WhatsApp provider secrets and OTPs out of HTML, ZIP and public Git repositories.
+```bash
+firebase functions:secrets:set RAZORPAY_KEY_SECRET
+firebase functions:secrets:set RAZORPAY_WEBHOOK_SECRET
+firebase functions:secrets:set MSG91_AUTH_KEY
+firebase functions:secrets:set MSG91_TEMPLATE_ID
+firebase functions:secrets:set MSG91_SENDER_ID
+firebase functions:secrets:set META_WA_ACCESS_TOKEN
+```
+
+Never put these secret values in browser JavaScript, a public HTML file, a shared ZIP or Firebase Realtime Database. `firebase functions:secrets:set` prompts for each value securely.
+
+## Super Admin Integrations screen
+
+Sign in with the Super Admin custom claim, then open `integrations-admin.html`. It saves only public/config identifiers and a VAPID public key. It does not store Razorpay, MSG91 or Meta access secrets.
+
+- VAPID public key: Firebase Console → Project Settings → Cloud Messaging → Web Push certificates.
+- WhatsApp: Phone Number ID, approved template name, message language and Graph version. The default is `v27.0`, configurable before deploy/use; the value is format-validated server-side. Meta currently documents Graph API `v27.0` as the latest version.
+- RFID: one-time device key returned when registering a new device. Store it only on the trusted bridge. Every event must have a fresh nonce and timestamp no older than 5 minutes.
+- Backup status: shows each school's most recent backup run and error state.
+
+## Important operational notes
+
+- MSG91 message variables must match the DLT template's approved variable order.
+- WhatsApp template body needs two text parameters (title and body); update code/template together if the approved template differs.
+- Notifications are sent only to SMS/WhatsApp recipients who opted in. Users can change their own consent in the portal.
+- Admission follow-ups run at 09:00, fee reminders at 07:00, and Cloud backups at 02:00 India time. Backups retain up to 30 days; follow-up messages are only sent when explicit channel consent is stored.
+- Bus 5-minute alert is an approximate straight-line distance/speed calculation; it is not turn-by-turn road ETA.
+- RFID bridge sample is an HTTP protocol example, not a hardware SDK driver.

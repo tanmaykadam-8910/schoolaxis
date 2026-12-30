@@ -1,74 +1,109 @@
 SCHOOL AXIS ERP — GO DIGITAL
 ============================
-Responsive, installable school ERP starter with a Firebase backend.
-Default language: English. The selector includes English and the 22 languages in India's Eighth Schedule. Translation coverage is partial; untranslated strings fall back to English/source text.
-See FEATURES_STATUS_MR.md for the Marathi feature matrix showing what is included and which provider/hardware integrations still need setup.
+Default language: English. The selector includes 22 Scheduled languages of India; translation coverage is partial. School Axis branding is applied throughout.
+
+WHAT THIS ZIP CONTAINS
+----------------------
+- Responsive PWA school portal: index.html
+- Super Admin portal: super-admin.html
+- Public school website: website.html?school=SCHOOL_ID
+- Online admission application: admission.html?school=SCHOOL_ID
+- Super Admin service setup: integrations-admin.html
+- 32 server-side ERP collections and Firebase Cloud Functions.
+- Razorpay subscription, fee-invoice and admission-application payment flows with server verification.
+- Fee installment invoice generation, concession calculations, daily late-fee maintenance and reminders.
+- Class roster attendance, absence alerts, FCM, MSG91 SMS and WhatsApp template dispatch source; consent-based admission CRM follow-up at 09:00 IST.
+- Timed quiz session, server-side auto-grading, report-card generation, payroll calculation.
+- Driver GPS live updates (foreground browser), parent location lookup and approximate 5-minute stop alerts.
+- RFID attendance webhook with device-specific key, timestamp and per-event nonce.
+- Daily scheduled compressed Cloud Storage backups (30-day retention) and Super Admin backup status.
+- Library/barcode fields and browser BarcodeDetector support where the device supports it; CSV and draft Tally XML exports.
+- Capacitor Android/iOS wrapper source starter in mobile/ (not a built APK/IPA).
+- Marathi integration, deployment, payroll, RFID, backup/restore and feature status guides.
 
 PORTALS
 -------
-- index.html: School portal for Principal, Teacher, Student, Parent, Accountant, Clerk, Librarian and Driver.
-- super-admin.html: separate Super Admin portal, protected by Firebase phone OTP + a server-issued super_admin custom claim.
-- website.html?school=SCHOOL_ID: public school website with published rules, notices, pages, gallery, careers and admission enquiry form.
-- PWA manifest + service worker: installable responsive web app on supported browsers. This is not a native Android/iOS store binary.
+- index.html: Principal, Teacher, Student, Parent, Accountant, Clerk, Librarian and Driver portal.
+- super-admin.html: separate Super Admin portal; requires Firebase custom claim role=super_admin.
+- integrations-admin.html: Super Admin-only integration configuration, RFID device registration and backup status.
+- website.html?school=SCHOOL_ID: dynamic school website.
+- admission.html?school=SCHOOL_ID: public admission form with optional private document upload and optional application fee checkout.
 
-ERP MODULES INCLUDED (31 SERVER-SIDE COLLECTIONS)
--------------------------------------------------
-1. Admission enquiry CRM, admission application records and protected image/PDF uploads (signed-in staff workflows).
-2. Student profiles: GR, APAAR, UDISE+, class/division, academic year and history fields; Principal one-click class promotion.
-3. Certificates/ID card records: LC/TC, bonafide, character certificate and ID card; browser Print/Save as PDF.
-4. Fees: configurable fee heads, installments, invoice records, discount/RTE/sibling/scholarship/late-fee fields, payments and receipts.
-5. Razorpay: school/student monthly/yearly subscriptions and parent/student fee invoice checkout. Backend verifies Razorpay signature and captured status before updating subscription expiry or fee invoice/receipt records. Webhook processing is signed and idempotent by order ID.
-6. Expenses and CSV exports for mapping into Tally; this is not a direct Tally integration.
-7. Student/staff attendance record module and dashboard summary; bulk class attendance flow and notifications still require completion.
-8. Exam schedules, hall-ticket records, marks, report-card records and browser Print/Save as PDF.
-9. Timetable and proxy-teacher records with a basic class/teacher clash warning.
-10. Homework/syllabus, PDF/image attachments, YouTube links and MCQ question records.
-11. Notices, parent messages and school rules/regulations; published rules can appear on public website.
-12. Bus routes/stops, driver records and one-time browser GPS coordinate capture.
-13. Staff/HR, payroll entries and leave requests/approval status records.
-14. Library books/barcode fields, book loans/returns/fines, inventory and visitor/gate-pass records.
-15. Website pages, gallery items, teacher job openings and public enquiry endpoint.
-
-ROLE AND SCHOOL CONTROL
+DEPLOY FIREBASE BACKEND
 -----------------------
-- Super Admin creates schools and Principal accounts, provisions school users, activates/disables users and revokes sessions.
-- Principal can add, deactivate and reactivate Teacher accounts. Deactivation blocks login; reactivation restores access.
-- Super Admin → View School opens the selected school's profile, user accounts, module counts and module records. Profile JSON and records can be edited; data access is audit logged. The module explorer shows the latest 100 records per selected collection.
-- Principal/Teacher/Student/Parent/Accountant/Clerk/Librarian/Driver permissions are enforced in Cloud Functions. The 31 module collections are blocked from direct browser read/write in Realtime Database Rules.
-- Passwords are not stored or viewable by anyone, including Super Admin. All accounts use phone OTP; access recovery is by the registered phone number. Super Admin can disable accounts and revoke sessions but cannot retrieve a user's password.
-
-KEY FILES
----------
-- functions/index.js: Cloud Functions, server-side tenant CRUD, role checks, audit log, admissions website calls and Razorpay flows.
-- functions/set-super-admin.js: one-time owner claim provisioning.
-- erp-modules.js: school portal module interface.
-- super-admin-client.js: Super Admin operations and View School editor.
-- website.js / website.html: public school website and enquiry form.
-- database.rules.json / storage.rules: Realtime Database and Cloud Storage rules.
-- language.js: language picker, English first-run default.
-
-DEPLOYMENT
-----------
-1. Extract the ZIP and open a terminal in the project folder.
+1. Extract ZIP and open terminal in the project folder.
 2. Install Firebase CLI, sign in and select the project:
    firebase login
    firebase use schoolaxis8910
-3. Enable Firebase Authentication → Phone, Realtime Database and Cloud Storage.
-4. Install Functions dependencies:
+3. Enable Firebase Authentication -> Phone; Realtime Database; Cloud Storage.
+4. Install Functions dependencies and run syntax checks:
    cd functions
    npm install
    npm run check
    cd ..
-5. Provision the owner Super Admin custom claim and set Razorpay secrets as described in PAYMENTS_AND_SUPER_ADMIN_SETUP_MR.md.
-6. Deploy:
+5. Add all required secrets using the Firebase CLI (it prompts for each value):
+   firebase functions:secrets:set RAZORPAY_KEY_SECRET
+   firebase functions:secrets:set RAZORPAY_WEBHOOK_SECRET
+   firebase functions:secrets:set MSG91_AUTH_KEY
+   firebase functions:secrets:set MSG91_TEMPLATE_ID
+   firebase functions:secrets:set MSG91_SENDER_ID
+   firebase functions:secrets:set META_WA_ACCESS_TOKEN
+6. On a trusted owner PC, run `connect-super-admin.cmd`; it assigns the Super Admin custom claim and creates the first username `tanmay` with temporary password `8910`. Change this temporary password immediately after first login. This requires the local service-account JSON path; never upload that file.
+7. Deploy all Firebase resources:
    firebase deploy --only functions,hosting,database,storage
-7. URLs:
+8. Open:
    School portal: https://YOUR_HOSTING_DOMAIN/index.html
-   Super Admin:  https://YOUR_HOSTING_DOMAIN/super-admin.html
-   School website: https://YOUR_HOSTING_DOMAIN/website.html?school=SCHOOL_ID
+   Super Admin: https://YOUR_HOSTING_DOMAIN/super-admin.html
+   Integrations: https://YOUR_HOSTING_DOMAIN/integrations-admin.html
+   Website: https://YOUR_HOSTING_DOMAIN/website.html?school=SCHOOL_ID
+   Online admission: https://YOUR_HOSTING_DOMAIN/admission.html?school=SCHOOL_ID
 
-IMPORTANT PRODUCTION LIMITATIONS
---------------------------------
-This is an expanded ERP starter, not a production-certified complete school system. WhatsApp Business, SMS/DLT and FCM push notifications need provider setup and consent handling. Biometric/RFID requires supported hardware and a vendor bridge. Continuous background GPS and automatic 5-minute stop alerts require a driver app, background-location permission and geofencing. Tally direct sync is not included (CSV only). The current public admission form is an enquiry form; full public document-upload/application-fee checkout is not included. Fee discounts/late fees are stored as invoice fields; automatic fee calculation, installment generation and reminders need additional rules/workflows. Attendance is record-based and does not yet provide a complete one-tap class roster submission screen. Quiz questions are stored; timed student attempts/auto-grading are not complete. Report cards need school-specific CBSE/State Board grading rules; no official board formula is assumed. Payroll calculations need salary rules, statutory deductions and approved attendance inputs. Certificates are print layouts, not digitally signed certificates. Native Android/iOS apps are not included; use the PWA only after device testing.
+INTEGRATION CONFIGURATION
+-------------------------
+- Razorpay: use Test Mode first; Super Admin sets public Key ID and rates; secrets are Functions secrets; register the deployed payment webhook and verify signature events.
+- Push: Firebase Console -> Project Settings -> Cloud Messaging -> Web Push certificates; create VAPID key and save its public part in integrations-admin.html. Users must permit notifications per device.
+- SMS: set the MSG91 secret values above; use the school's DLT-registered template, Sender ID and variable order. Admission enquiries/applications must have a follow-up date and explicit SMS/WhatsApp opt-in.
+- WhatsApp: set Meta Cloud API access token secret; in integrations-admin.html set Phone Number ID, approved two-variable body template, language and Graph API version.
+- Admission fee: configure `applicationFeeAmount` in the school profile. Public form uploads go to a private Storage location; staff receive short-lived signed document links.
+- RFID: register each device in integrations-admin.html, copy the one-time device key into the trusted vendor bridge, and use RFID_BRIDGE_PROTOCOL_MR.md.
+- Transport: create a busRoutes record with the assigned driver UID and valid stopsJson coordinates; set routeId in linked student profiles. Driver must keep the portal in foreground for browser GPS updates.
+- Backup: dailyCloudBackup requires Functions Scheduler and private Storage access; check status in integrations-admin.html and follow BACKUP_RESTORE_MR.md for a controlled restore drill.
 
-Do not store real student data until Phone Auth, custom claims, Functions, Database/Storage rules and role-based accounts have been deployed and verified with Firebase Emulator / Rules Playground. Restrict access to Aadhaar and other identity records; collect only data that the school legally needs. Apply privacy notices, retention rules, backups and an independent security review before production use.
+ANDROID / IOS WRAPPER SOURCE
+----------------------------
+Open the `mobile` folder in a terminal, run `npm install`, then `npm run android:add` or `npm run ios:add`. Android requires Android Studio. iOS requires macOS and Xcode. See README_MOBILE_APPS_MR.md. This ZIP does not contain native project folders or a signed APK/IPA.
+
+SECURITY / HONEST LIMITATIONS
+-----------------------------
+- Passwords are never stored in plaintext or shown to Super Admin. Username/password logins use server-side salted scrypt hashes; forgotten passwords are reset only after registered-phone OTP verification. Users can also sign in directly with mobile OTP.
+- External providers and hardware are not connected by merely extracting this ZIP. Set credentials, get provider approval/consent and perform end-to-end tests.
+- Browser GPS only runs while the page is active; background tracking requires native plugin wiring and OS permissions. Stop ETA is a straight-line approximation, not road navigation.
+- RFID webhook protocol and sample sender are included; no specific reader SDK/hardware is bundled.
+- Tally export is CSV/draft XML; there is no direct Tally API sync.
+- Payroll draft uses attendance + approved LWP unique weekdays, but CL/SL policy, overtime, PF, ESI, professional tax and statutory deductions require accountant-approved rules.
+- Report-card default grades must be configured/verified for the specific board and school.
+- Native app source starter is included; signed APK/IPA, store setup, native push/background GPS bridging and store approvals are not included.
+- Backups are scheduled source code; production schedule/bucket billing and restore tests must be completed before relying on them.
+- Functions syntax/static checks are not a substitute for Firebase Emulator, provider sandbox, hardware or production security tests.
+
+Do not use real student records until Firebase Phone Auth, custom claims, Functions, Database/Storage rules, payment test flow and role permissions have been deployed and validated. Store only necessary personal data and apply the school's privacy, retention and access policies.
+
+
+SDK versions in this package
+----------------------------
+Cloud Functions runtime: Node.js 22
+firebase-admin: ^14.7.0
+firebase-functions: ^7.4.1
+Capacitor wrapper source: 8.7.x (Android/iOS starter only; no signed APK/IPA included)
+
+Before live use, install Functions dependencies in the functions folder, deploy Firestore/Realtime Database and Storage rules, configure Functions secrets, enable OTP/FCM providers, connect the required WhatsApp/SMS/Razorpay accounts and run sandbox/emulator tests. Hardware integrations require a compatible RFID reader and vendor bridge.
+
+
+SUPER ADMIN PHONE OTP SETUP
+---------------------------
+1. See OTP_SETUP_GUIDE_MR.md for Firebase Phone provider, India (+91) SMS region policy, authorized domains and billing checks.
+2. On a trusted Windows owner computer, run connect-super-admin.cmd once. It asks for the owner phone and local service-account JSON path. Never upload that JSON.
+3. Deploy Hosting and Functions, then open /super-admin.html on HTTPS and use the same phone for OTP.
+4. If OTP delivery fails, follow the exact Firebase error guidance in the portal and OTP_SETUP_GUIDE_MR.md.
+5. The first Super Admin credentials created by the setup script are Login ID `tanmay` and temporary Password `8910`. A new password (minimum 8 characters with letters and numbers) is mandatory on first username/password login.
+6. For existing school users, run `node migrate-login-ids.js` from the `functions` folder with the trusted service-account credential. They can then sign in by mobile OTP and set their own password.

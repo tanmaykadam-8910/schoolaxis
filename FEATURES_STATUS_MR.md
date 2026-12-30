@@ -1,50 +1,50 @@
-# School Axis — GO DIGITAL | फीचर मॅट्रिक्स
+# School Axis — GO DIGITAL | फीचर स्थिती
 
-ही फाईल ZIP मधील कोडमध्ये प्रत्यक्ष समाविष्ट असलेले मॉड्यूल आणि अजून बाह्य सेवा/विशेष चाचणी लागणारे भाग वेगळे दाखवते.
+या ZIP मध्ये ERP चा frontend, Firebase Cloud Functions backend आणि integration setup source आहे. **Source code समाविष्ट असणे म्हणजे provider/hardware जोडून live व production-tested असणे नव्हे.** प्रत्येक विभागाची अट खाली दिली आहे.
 
 ## भाषा, ब्रँडिंग आणि प्रवेश
-- Default language: English. Language picker मध्ये English आणि भारताच्या आठव्या अनुसूचीतील २२ भाषा आहेत. भाषांतर सर्व स्क्रीनसाठी पूर्ण नाही; उपलब्ध नसलेला मजकूर English/source मध्ये दिसेल.
-- School Axis / GO DIGITAL branding, responsive PWA, Principal/Teacher/Student/Parent/Accountant/Clerk/Librarian/Driver portals.
-- Phone OTP login; password कुणालाही दिसत नाही. Password साठवले जात नाहीत.
-- Super Admin साठी वेगळे `super-admin.html`; Firebase custom claim आवश्यक.
-- Principal Teacher accounts तयार, deactivate आणि reactivate करू शकतो.
-- Super Admin View School मधून profile, users, module counts, module records पाहता/बदलता/काढता येतात; अलीकडील 100 records per collection; audit log उपलब्ध.
+- School Axis / GO DIGITAL branding; default language English; language selector मध्ये भारताच्या आठव्या अनुसूचीतील २२ भाषा. भाषांतर अंशतः आहे; न अनुवादित मजकूर English/source मध्ये दिसतो.
+- Responsive PWA; Principal, Teacher, Student, Parent, Accountant, Clerk, Librarian आणि Driver roles.
+- Username + Password login, registered mobile OTP login आणि Forgot Password OTP reset. Password फक्त salted scrypt hash स्वरूपात server-side साठवला जातो; Super Admin लासुद्धा दिसत नाही.
+- Super Admin साठी स्वतंत्र `super-admin.html`; custom claim आवश्यक.
+- Principal Teacher accounts add/deactivate/reactivate करू शकतो.
+- Super Admin → View School मधून school profile, users, module counts व records पाहणे/बदलणे/काढणे; बदल audit log मध्ये.
 
-## मॉड्यूल्स
+## ३२ server-side ERP collections
 
-| विभाग | ZIP मध्ये उपलब्ध | मर्यादा / पुढील काम |
+| विभाग | Source मध्ये जोडलेले workflows | Live होण्यासाठी लागणारे / मर्यादा |
 |---|---|---|
-| Admission & Student Lifecycle | Enquiry CRM, admission records, signed-in staff document upload, GR/APAAR/UDISE+ profile fields, class promotion, LC/TC/bonafide/character/ID-card print records | Public admission हे सध्या enquiry form आहे; पालकांसाठी पूर्ण public application, anonymous document upload आणि application-fee checkout अजून नाही |
-| Fees & Finance | Fee heads, installments, invoice, discount/RTE/sibling/scholarship/late-fee fields, payment entries, Razorpay invoice checkout, receipt records, expenses, CSV export | Fee calculation/installment scheduler/automatic late-fee policy/manual reconciliation अजून पूर्ण नाही; Tally direct sync नाही |
-| Attendance | Student/staff attendance records, dashboard summary | पूर्ण class roster bulk-attendance UI आणि अनुपस्थिती SMS/WhatsApp alert नाही |
-| Exam & Results | Exam schedule, hall ticket, marks, report-card records, print-to-PDF | CBSE/State Board grading formula शाळेने configure व verify करणे आवश्यक; auto board calculation नाही |
-| Academics & LMS | Timetable, basic clash warning, proxy-teacher records, homework/files/YouTube link fields, MCQ question records | Online timed quiz attempt आणि auto-grading अजून नाही; timetable clash check basic आहे |
-| Parent/Teacher/Principal | Role-specific responsive portal and permissions; Principal dashboard summary | Native Android/iOS apps नाहीत; हा installable PWA आहे |
-| Communication | Notices and parent-message records, published website notices | WhatsApp Business, SMS/DLT आणि FCM push provider जोडलेले नाहीत |
-| Transport | Routes, stops, driver records, driver browser one-time GPS capture | Background live GPS, map stream, geofence आणि 5-minute stop alert नाही |
-| HR & Payroll | Staff, leave request/approval status, payroll records and print | Attendance/CL/SL/LWP वरून automatic salary calculation नाही |
-| Library & Inventory | Book catalogue, barcode fields, loans/returns/fine fields, inventory, visitor/gate-pass records | Hardware barcode scanner workflow/device tests बाकी |
-| Security & Administration | Role-based server permission checks, tenant-specific server data, audit logging, Storage/Database Rules | Daily scheduled backup/restore automation configure केलेले नाही; Emulator/security review बाकी |
-| School Website | Published pages, notices, rules, gallery, job openings and admission enquiry | Website enquiry पुढील admission workflow कडे automatic रूपांतरण आणि public uploads बाकी |
+| Admission & CRM | Public `admission.html` form, enquiry CRM, application records, optional private document upload, optional Razorpay application fee, staff signed document URL, consent-based scheduled admission follow-up | Firebase deploy; school profile मध्ये application fee configure; parent follow-up SMS/WhatsApp साठी provider credentials व consent |
+| Student Lifecycle | GR, APAAR, UDISE+, student profile, history fields, class promotion, certificate/LC/TC/bonafide/character/ID-card print records | शाळेने योग्य IDs/data भरावे; print-to-PDF हे digitally signed certificate नाही |
+| Fee & Finance | Fee heads, installment field, class-wise invoice generation, sibling/RTE/scholarship concessions, daily late fee update, due reminders, Razorpay online fee checkout, receipts, expenses, CSV/Tally XML draft export | School fee policy आणि Tally ledger mapping तपासणे आवश्यक; थेट Tally live sync नाही |
+| Payment & subscription | School/student monthly/yearly subscription; invoice आणि admission fee checkout; server-side Razorpay signature/capture verification; idempotent renewal | Razorpay account, Key ID/Secret, webhook secret, test/live mode आणि live webhook deployment |
+| Attendance | One-screen class roster attendance; teacher's assigned class guard; absent parent push/SMS/WhatsApp notification | FCM VAPID, SMS DLT, WhatsApp template, consent; admission CRM follow-up daily 09:00; RFID साठी compatible device bridge |
+| Exam & results | Timetable, hall tickets, marks, class report-card generation and print | Default grade scale sample आहे; शाळेचे/board चे अधिकृत grading rules configure व verify करणे आवश्यक |
+| Academics & LMS | Homework, syllabus, PDF/image/YouTube links, MCQ question records; timed student quiz sessions and server-side auto-grading | Quiz group/time limit भरून Publish करावे; board-specific grading वेगळे configure करावे |
+| Communication | FCM web push, school/class/role announcement, parent absence notices, notification consent, SMS/WhatsApp template sending | Firebase VAPID, MSG91 DLT credentials, Meta WhatsApp Business approved template व access token |
+| Transport | Bus route/stops, driver assignment, driver web GPS while app/browser stays active, parent/principal location view, approximate 5-min stop alert | Browser background मध्ये बंद झाल्यावर GPS चालण्याची हमी नाही; straight-line ETA अंदाज; native background location व road-routing provider आवश्यक |
+| HR & Payroll | Staff, leave records, month-wise payroll computation using absence + approved LWP unique dates, payslip/record printing | CL/SL paid-leave policy, overtime, PF/ESI/professional tax/statutory deductions आणि accountant validation आवश्यक |
+| Library & Inventory | Book catalogue, barcode field/scan where browser BarcodeDetector exists, loans/returns/fines, inventory, visitor/gate-pass | Hardware scanner किंवा camera capability deviceनुसार बदलते; device test आवश्यक |
+| Security & Audit | Role-based callable permissions, tenant boundaries, Firebase Database/Storage rules, audit logs, Super Admin school explorer, RFID device key + timestamp/nonce replay protection | Firebase Emulator/Rules Playground security tests, account provisioning आणि independent review आवश्यक |
+| Backup | Daily scheduled gzip JSON backup to private Cloud Storage, 30-day retention, Super Admin status view | Firebase Storage, Cloud Scheduler/Functions billing plan आणि bucket permissions आवश्यक; restore drill manually test करणे आवश्यक |
+| Public Website | School website, pages, rules, notices, gallery, careers, public enquiry आणि Online Admission link | Hosting deploy व प्रत्येक शाळेचा `school` query ID योग्य असावा |
+| Mobile app | Capacitor Android/iOS wrapper source, native geolocation/push/camera dependencies, web asset sync script | हा APK/IPA नाही. Android Studio आवश्यक; iOS साठी macOS + Xcode. Native push, background GPS, signing/store release अजून करावे लागेल |
 
-## पेमेंट आणि subscription
-- Razorpay school/student monthly/yearly subscription checkout आणि fee invoice checkout चे backend functions समाविष्ट.
-- Backend signature + captured status verify करतो; webhook signature verification व order-id idempotency आहे.
-- Verified payment नंतरच subscription expiry / invoice balance update होते.
-- Razorpay Key ID आणि Dealer contact Super Admin settings मधून save करता येतात. Secret आणि Webhook Secret Firebase Secret Manager मध्येच ठेवायचे.
-- Live payment चालू करण्यापूर्वी Test Mode, webhook आणि duplicate-event tests आवश्यक.
+## Super Admin / View School
+1. Deploy नंतर `https://YOUR-DOMAIN/super-admin.html` उघडा.
+2. Owner साठी `functions/set-super-admin.js` ने एकदाच `super_admin` custom claim द्या.
+3. Registered mobile वर OTP वापरून प्रवेश करा.
+4. School list मधील `View School` उघडा. त्यात profile, users, module count आणि अलीकडील 100 records per module दिसतात.
+5. Records edit/delete व profile update audit logged आहेत. Password कधीही दिसत नाही—Super Admin लासुद्धा नाही.
 
-## Super Admin वापरणे
-1. Deploy झाल्यावर `https://YOUR-DOMAIN/super-admin.html` उघडा.
-2. सुरुवातीला Owner च्या mobile ला `functions/set-super-admin.js` ने एकदाच `super_admin` custom claim द्या. तपशील `PAYMENTS_AND_SUPER_ADMIN_SETUP_MR.md` मध्ये आहेत.
-3. Registered mobile वर OTP ने login करा.
-4. शाळेच्या यादीत `View School` दाबा. School profile JSON, user list, प्रत्येक module ची count, module records व audit log दिसतात.
-5. Module निवडून record edit/save/delete करता येतो. प्रत्येक बदल audit log मध्ये नोंदला जातो.
+## बाह्य सेवा/हाताळणीच्या मर्यादा
+- MSG91 SMS: DLT-approved template, sender ID आणि consent लागते.
+- WhatsApp Cloud API: Meta Business setup, approved two-parameter template, Phone Number ID, Graph version व secure access token लागतो. Default Graph version configurable आहे.
+- FCM: Firebase Web Push VAPID key आवश्यक.
+- Razorpay: स्वतःचे merchant account व verified webhook आवश्यक.
+- RFID: reader/vendor bridge ने HTTPS webhook ला card UID + timestamp + प्रत्येक scan साठी वेगळा random nonce पाठवावा.
+- GPS: सध्याचा browser driver flow foreground tracking आहे; app बंद असताना background tracking नाही.
+- Payroll: हा attendance-driven बेसिक गणिती draft आहे; सरकारी/कायदेशीर payroll rules आपोआप गृहित धरलेले नाहीत.
+- Backup: daily backup code समाविष्ट आहे; deploy आणि restore exercise न केल्यास backup उपलब्ध आहे असे मानू नये.
 
-## प्रॉडक्शनपूर्वी आवश्यक
-- Firebase Auth Phone, RTDB, Storage, Cloud Functions deploy व Emulator/Rules Playground tests.
-- Razorpay Test Mode, Webhook आणि renewal/fee reconciliation tests.
-- WhatsApp/SMS/FCM credentials, consent, unsubscribe आणि delivery retry.
-- RFID/biometric vendor hardware/bridge; continuous bus GPS साठी driver app/background location permission.
-- Scheduled backups आणि restore drill; school privacy notice, data retention, restricted Aadhaar access व independent security review.
-- Live deployment किंवा provider/hardware test या ZIP निर्मितीत केलेले नाही.
+**Production वापरापूर्वी** Test school / fake records सह Firebase Emulator, rules, permissions, payment test mode, webhook retries, consent opt-out, backup restore आणि device failure scenarios तपासा. वास्तविक विद्यार्थ्यांचा डेटा वापरण्यापूर्वी school privacy/legal review करा व आवश्यक तेवढाच वैयक्तिक डेटा ठेवा.

@@ -60,7 +60,12 @@
     },
     "systemConfig": {
       ".read": false,
-      ".write": false
+      ".write": false,
+      "loginIds": {
+        ".indexOn": [
+          "uid"
+        ]
+      }
     },
     "publicRateLimits": {
       ".read": false,

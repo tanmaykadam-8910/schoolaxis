@@ -1,0 +1,17 @@
+SCHOOL AXIS OTP CONNECTION FIX — STATIC QA
+==========================================
+- Super Admin OTP UI has Firebase error-specific guidance.
+- Owner setup script targets Firebase project schoolaxis8910 explicitly.
+- Windows connect-super-admin.cmd prompts for owner phone and local service-account JSON path.
+- Service-account JSON and .env files are ignored by Hosting and Git ignore patterns.
+- Super Admin login help explains HTTPS Hosting, Phone provider, India SMS region policy and authorized domains.
+- Service worker cache bumped to v14 to prevent stale OTP script delivery.
+- Capacitor web-dist synchronized with latest portal files.
+- Node syntax checks and JSON checks passed.
+- HTML local asset references and inline scripts passed.
+
+Not performed from this environment:
+- No access to Firebase Console or owner service-account credentials.
+- No real phone number has been registered or assigned the Super Admin claim.
+- No real SMS/OTP delivery or live Firebase deployment was tested.
+- Project owner must complete the steps in OTP_SETUP_GUIDE_MR.md.

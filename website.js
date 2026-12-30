@@ -9,6 +9,7 @@ async function load(){
   try{
     const {data}=await httpsCallable(functions,'getPublicSchoolSite')({schoolId}); const s=data.school||{};
     $('schoolName').textContent=s.name||'School';$('schoolAddress').textContent=s.address||'';
+    $('applyFullAdmission').href=`./admission.html?school=${encodeURIComponent(schoolId)}`;
     if(s.contactPhone){$('callSchool').href=`tel:${s.contactPhone}`;$('callSchool').textContent=s.contactPhone;}
     if(s.email){$('emailSchool').href=`mailto:${s.email}`;$('emailSchool').textContent=s.email;}
     $('notices').replaceChildren(...(data.notices||[]).map(n=>block(n.title,`${n.body||''}\n${n.publishDate||''}`)));
@@ -19,5 +20,5 @@ async function load(){
     $('siteStatus').textContent=`Official website data for ${s.name||schoolId}.`;
   }catch(e){$('siteStatus').textContent=e.message||'Website could not be loaded.';}
 }
-$('enquiryForm').addEventListener('submit',async e=>{e.preventDefault();$('enquiryStatus').textContent='Submitting…';try{const r=await httpsCallable(functions,'submitPublicAdmissionInquiry')({schoolId,studentName:$('studentName').value.trim(),parentName:$('parentName').value.trim(),phone:$('phone').value.trim(),classRequested:$('classRequested').value.trim()});$('enquiryStatus').textContent=`Enquiry submitted. Reference: ${r.data.reference}`;$('enquiryForm').reset();}catch(err){$('enquiryStatus').textContent=err.message||'Could not submit enquiry.';}});
+$('enquiryForm').addEventListener('submit',async e=>{e.preventDefault();$('enquiryStatus').textContent='Submitting…';try{const r=await httpsCallable(functions,'submitPublicAdmissionInquiry')({schoolId,studentName:$('studentName').value.trim(),parentName:$('parentName').value.trim(),phone:$('phone').value.trim(),classRequested:$('classRequested').value.trim(),smsConsent:$('smsConsent').checked,whatsappConsent:$('whatsappConsent').checked});$('enquiryStatus').textContent=`Enquiry submitted. Reference: ${r.data.reference}`;$('enquiryForm').reset();}catch(err){$('enquiryStatus').textContent=err.message||'Could not submit enquiry.';}});
 load();

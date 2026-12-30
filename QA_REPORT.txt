@@ -1,33 +1,37 @@
-SCHOOL AXIS ERP — QA REPORT
-===========================
-Package: School Axis · GO DIGITAL · 31-module expanded ERP starter
+SCHOOL AXIS ERP — LOGIN OPTIONS STATIC QA REPORT
+================================================
 
-STATIC CHECKS RUN IN THIS BUILD
-- node --check: functions/index.js, portal-auth.js, super-admin-client.js, erp-modules.js, website.js, firebase-init.js and language.js.
-- npm run check --prefix functions.
-- Extracted inline scripts from index.html and super-admin.html; both pass node --check. website.html has no inline script.
-- JSON parsing: firebase.json, database.rules.json, manifest.json, functions/package.json and .firebaserc.
-- Verified local src/href references in index.html, super-admin.html and website.html exist.
-- Verified all 31 client ERP module collection names match the Super Admin explorer and are present in the backend collection allow-list.
-- Verified no missing callable exports for the client-discovered callable names.
-- Verified School Rules is in the allow-list and client permissions show it read-only for students/parents and editable only for Principal/Clerk.
-- Verified default language fallback is English.
-- Checked packaged source for accidental Razorpay secret keys; no live secret or service-account JSON is included.
+Login options added:
+- School portal: username + password login, registered mobile OTP login, forgot-password OTP reset.
+- Super Admin portal: username + password login, mobile OTP login, forgot-password OTP reset.
+- Initial Super Admin setup script provisions Login ID `tanmay` and temporary password `8910`, forces password change on first username/password login, and ties the account to the owner phone number entered by the authorized owner on their own machine.
+- Passwords are stored only as salted scrypt hashes in server-only RTDB paths; no plaintext password is included in browser code or the ZIP configuration.
+- New passwords require at least 8 characters, letters and numbers.
+- Username login attempts have a per-username + client-IP 15-minute rate limit.
+- Usernames are globally unique and restricted to letters, numbers, underscore and dash.
+- Existing school user mappings can be indexed by the owner using `migrate-login-ids.js`; the migration does not import or create passwords.
+- Forgot password and first password setup require successful Firebase Phone Authentication OTP for the same account.
 
-FEATURE SOURCE COVERAGE
-- Phone OTP role sign-in and Super Admin custom-claim portal.
-- 31 school data collections with server-side role checks, tenant paths and audit events.
-- Super Admin View School: profile view/edit, user list, module counts, module record browse/edit/delete and audit log.
-- Principal Teacher create/deactivate/reactivate operations.
-- Public school website with published School Rules, notices, pages, gallery, careers and public admission enquiry endpoint.
-- Parent/student fee invoice Razorpay order flow and school/student subscription flows with server-side verification and signed webhook handling.
+Static checks:
+- Node syntax checks: functions/index.js, functions/extended.js, functions/set-super-admin.js, functions/migrate-login-ids.js, portal-auth.js, super-admin-client.js, and remaining root JS files.
+- JSON parse checks: firebase.json, database.rules.json, manifest.json, functions/package.json, mobile config files.
+- HTML IDs used by login forms and authentication clients checked for presence and duplicates.
+- Local script/image/stylesheet references checked.
+- Database rules keep systemConfig private and add uid index for server-side username lookup.
+- Service worker cache version bumped to v15 to prevent stale login assets.
+- ZIP archive integrity checked.
 
-NOT RUN / NOT CLAIMED
-- No Firebase Hosting/Functions deployment was performed.
-- No Firebase Emulator or Rules Playground execution was available; RTDB/Storage rules still require emulator validation.
-- No real phone OTP, live Razorpay payment, webhook delivery, Cloud Storage upload or school data mutation was exercised against the live Firebase project.
-- No WhatsApp/SMS/FCM provider, biometric/RFID device, live background GPS, Tally desktop or native Android/iOS app was tested.
-- No full browser end-to-end test with production Firebase credentials was run.
+Not tested:
+- Live Firebase Functions deployment or Admin SDK operations.
+- Actual SMS/OTP delivery, recaptcha, authorized domains, SMS billing/quota.
+- Real username/password login against the live Realtime Database.
+- Forgot-password OTP end-to-end on a live mobile account.
+- Firebase Emulator security/rules test suite.
 
-IMPORTANT
-This is a feature-rich starter with server-side module CRUD and security checks, not production-certified. Complete deployment, test each role and Razorpay sandbox, validate backups/restore, and arrange independent privacy/security review before storing real student data.
+Important setup requirements:
+- Run `connect-super-admin.cmd` on the trusted owner PC with their registered Indian mobile number and service-account path; only then does `tanmay / 8910` exist in Firebase.
+- Deploy Cloud Functions + Hosting + Database rules before testing the new login forms.
+- Run `migrate-school-logins.cmd` for existing school accounts; new accounts are indexed during creation.
+- First login must change temporary password immediately.
+
+Result: source-level checks only. Live auth and OTP readiness are not certified until deployment and device testing.

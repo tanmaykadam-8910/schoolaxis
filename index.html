@@ -12,6 +12,7 @@
   <script type="module" src="./firebase-init.js"></script>
   <script type="module" src="./portal-auth.js"></script>
   <script type="module" src="./erp-modules.js"></script>
+  <script type="module" src="./advanced-services.js"></script>
   <script src="./language.js" defer></script>
   <style>
     body { font-family: system-ui, -apple-system, sans-serif; background: #f1f5f9; color: #0f172a; }
@@ -33,22 +34,39 @@
       <div data-language-picker class="mb-4 p-3 rounded-xl bg-slate-50 border" data-compact="false"></div>
 
       <div class="space-y-3.5">
+        <section class="rounded-xl border border-slate-200 p-3 space-y-2">
+          <h2 class="text-sm font-bold text-slate-800">Login with Username & Password</h2>
+          <label class="text-xs font-semibold text-slate-600 block">Username / Login ID</label>
+          <input type="text" id="loginUsername" autocomplete="username" placeholder="Enter your Login ID" />
+          <label class="text-xs font-semibold text-slate-600 block">Password</label>
+          <input type="password" id="loginPassword" autocomplete="current-password" placeholder="Enter your password" />
+          <button type="button" id="passwordLoginBtn" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 rounded-xl">Login</button>
+          <button type="button" id="forgotPasswordBtn" class="w-full text-xs font-semibold text-indigo-700 underline">Forgot password? Reset with mobile OTP</button>
+        </section>
+        <div class="flex items-center gap-2 text-[11px] text-slate-400"><span class="h-px bg-slate-200 flex-1"></span><span>OR LOGIN WITH MOBILE OTP</span><span class="h-px bg-slate-200 flex-1"></span></div>
         <div>
           <label class="text-xs font-semibold text-slate-600 block mb-1">Registered mobile number</label>
           <input type="tel" id="loginPhone" inputmode="tel" autocomplete="tel" placeholder="10-digit mobile number" required />
         </div>
-        <button type="button" id="sendOtpBtn" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 rounded-xl transition">Send OTP</button>
+        <button type="button" id="sendOtpBtn" class="w-full bg-slate-700 hover:bg-slate-800 text-white font-semibold py-2.5 rounded-xl transition">Send OTP</button>
         <div id="recaptcha-container" class="flex justify-center"></div>
         <div id="otpSection" class="hidden space-y-2">
           <label class="text-xs font-semibold text-slate-600 block mb-1">6-digit verification code</label>
           <input type="text" id="verifyOtp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="Enter OTP" />
-          <button type="button" id="verifyOtpBtn" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-xl">Verify OTP & Login</button>
+          <button type="button" id="verifyOtpBtn" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-xl">Verify OTP & Continue</button>
+        </div>
+        <div id="resetPasswordSection" class="hidden rounded-xl border border-amber-300 bg-amber-50 p-3 space-y-2">
+          <h3 class="font-bold text-sm text-slate-800">Set / Reset Password</h3>
+          <p class="text-xs text-slate-600">Your mobile OTP is verified. Choose a new password with at least 8 characters, including letters and numbers.</p>
+          <input type="password" id="newLoginPassword" autocomplete="new-password" placeholder="New password (8+ characters)" />
+          <input type="password" id="confirmLoginPassword" autocomplete="new-password" placeholder="Confirm new password" />
+          <button type="button" id="saveNewPasswordBtn" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-xl">Save Password & Login</button>
         </div>
         <p id="authMessage" class="text-xs text-slate-500" aria-live="polite"></p>
       </div>
       <a id="dealerContact" class="hidden block mt-4 text-center text-xs font-semibold text-indigo-700 underline" href="#">Contact Dealer</a>
 
-      <p class="mt-4 text-center text-xs text-slate-500">Use the login details provided by your school administrator.</p>
+      <p class="mt-4 text-center text-xs text-slate-500">Use your school-provided Login ID and password, or sign in with your registered mobile OTP.</p>
     </div>
   </div>
 
@@ -78,6 +96,7 @@
       <button onclick="showTab('fees')" class="px-3 py-2 rounded-xl hover:bg-slate-100">Fees</button>
       <button onclick="showTab('modules')" class="px-3 py-2 rounded-xl hover:bg-slate-100">ERP Modules</button>
       <button onclick="showTab('gps')" class="px-3 py-2 rounded-xl hover:bg-slate-100">Bus GPS</button>
+      <button onclick="showTab('advanced')" class="px-3 py-2 rounded-xl hover:bg-slate-100">Advanced Services</button>
       <button onclick="showTab('settings')" class="px-3 py-2 rounded-xl hover:bg-slate-100">Settings</button>
     </nav>
 
@@ -211,16 +230,88 @@
 
       <section id="tab-gps" class="tab-section hidden">
         <div class="card p-5 space-y-3">
-          <h2 class="text-base font-bold">Bus GPS</h2>
-          <div id="gpsAlertBox" class="hidden p-3.5 bg-amber-100 border border-amber-400 text-amber-900 rounded-xl text-xs font-bold">
-            Demo alert: the bus is within the simulated stop radius.
+          <h2 class="text-base font-bold">Live Bus GPS</h2>
+          <p class="text-xs text-slate-600">A Driver can share live browser GPS while this page stays open. Parents/Students can view the latest location only for a route linked to their student profile.</p>
+          <div id="advancedGpsDriverCard" class="hidden border rounded-xl p-4 space-y-2">
+            <h3 class="font-semibold text-sm">Driver — start trip location sharing</h3>
+            <input id="driverRouteId" class="w-full border rounded-lg p-2 text-sm" placeholder="Assigned Bus Route record ID" />
+            <div class="flex gap-2"><button id="startBusGpsBtn" class="bg-emerald-600 text-white px-4 py-2 rounded-lg text-xs font-semibold">Start GPS sharing</button><button id="stopBusGpsBtn" class="bg-slate-700 text-white px-4 py-2 rounded-lg text-xs font-semibold">Stop sharing</button></div>
+            <p class="text-[11px] text-amber-700">Keep the browser open and screen active. Background GPS is not guaranteed by a browser tab.</p>
           </div>
-          <p class="text-xs text-amber-700 font-semibold">Demo simulation only — live GPS tracking is not connected.</p>
-          <p class="text-xs text-slate-600">Demo bus distance: <strong id="busDistance">450</strong> मीटर</p>
-          <div class="flex gap-2">
-            <button onclick="simulateBus(80)" class="bg-amber-500 text-white px-4 py-2 rounded-xl text-xs font-semibold">Simulate 80m (Alert)</button>
-            <button onclick="simulateBus(450)" class="bg-slate-600 text-white px-4 py-2 rounded-xl text-xs font-semibold">Reset to 450m</button>
+          <div id="advancedGpsViewerCard" class="hidden border rounded-xl p-4 space-y-2">
+            <h3 class="font-semibold text-sm">Parent / Student / Principal — view bus</h3>
+            <input id="viewerRouteId" class="w-full border rounded-lg p-2 text-sm" placeholder="Your linked Bus Route record ID" />
+            <button id="viewBusGpsBtn" class="bg-indigo-600 text-white px-4 py-2 rounded-lg text-xs font-semibold">Refresh bus location</button>
+            <p id="busGpsResult" class="text-xs text-slate-700" aria-live="polite">No location loaded yet.</p>
           </div>
+        </div>
+      </section>
+
+      <section id="tab-advanced" class="tab-section hidden space-y-4">
+        <div class="card p-5 space-y-2">
+          <h2 class="text-base font-bold">Advanced Services — School Axis</h2>
+          <p class="text-xs text-slate-600">Operational tools for attendance, fee automation, payroll, report cards, quizzes and communication. Your role permissions are enforced on the server.</p>
+          <button id="enablePushBtn" class="bg-indigo-600 text-white px-4 py-2 rounded-lg text-xs font-semibold">Enable device notifications</button>
+          <p id="advancedMessage" class="text-xs rounded-lg p-3 bg-slate-50 text-slate-700" aria-live="polite">Choose an operation below.</p>
+        </div>
+        <div id="advancedNotifyCard" class="card p-5 space-y-2 hidden">
+          <h3 class="font-bold text-sm">School Notices — Push / SMS / WhatsApp</h3>
+          <input id="announcementTitle" class="w-full border rounded-lg p-2 text-sm" placeholder="Notice title" />
+          <textarea id="announcementBody" class="w-full border rounded-lg p-2 text-sm" rows="3" placeholder="Message"></textarea>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <select id="announcementAudience" class="border rounded-lg p-2 text-sm"><option value="parent">Parents</option><option value="student">Students</option><option value="teacher">Teachers</option><option value="all">All active accounts</option></select>
+            <input id="announcementClass" class="border rounded-lg p-2 text-sm" placeholder="Class (required for teachers)" />
+            <select id="announcementChannel" class="border rounded-lg p-2 text-sm"><option value="push">Push notification</option><option value="sms">SMS (DLT template)</option><option value="whatsapp">WhatsApp template</option><option value="all">All configured channels</option></select>
+          </div>
+          <button id="sendAnnouncementBtn" class="bg-indigo-600 text-white px-4 py-2 rounded-lg text-xs font-semibold">Send announcement</button>
+          <p class="text-[11px] text-slate-500">SMS and WhatsApp are sent only to accounts with explicit channel consent and require approved provider templates and server secrets.</p>
+        </div>
+        <div id="advancedAttendanceCard" class="card p-5 space-y-2 hidden">
+          <h3 class="font-bold text-sm">One-click Class Attendance</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><input id="bulkAttendanceClass" class="border rounded-lg p-2 text-sm" placeholder="Class / Division" /><input id="bulkAttendanceDate" type="date" class="border rounded-lg p-2 text-sm" /></div>
+          <button id="loadAttendanceRosterBtn" class="bg-indigo-600 text-white px-4 py-2 rounded-lg text-xs font-semibold">Load class roster</button>
+          <div id="bulkAttendanceRoster" class="space-y-1 max-h-72 overflow-auto"></div>
+          <button id="bulkAttendanceSubmitBtn" class="hidden bg-emerald-600 text-white px-4 py-2 rounded-lg text-xs font-semibold">Save attendance & notify absent students' parents</button>
+        </div>
+        <div id="advancedFeesCard" class="card p-5 space-y-2 hidden">
+          <h3 class="font-bold text-sm">Automatic Fee Invoice Generation</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><input id="feeClass" class="border rounded-lg p-2 text-sm" placeholder="Class / Division" /><input id="feeYear" class="border rounded-lg p-2 text-sm" placeholder="Academic year e.g. 2026-27" /><input id="feeInstallment" class="border rounded-lg p-2 text-sm" placeholder="Installment (blank = all applicable)" /><input id="feeDueDate" type="date" class="border rounded-lg p-2 text-sm" /></div>
+          <button id="generateInvoicesBtn" class="bg-emerald-600 text-white px-4 py-2 rounded-lg text-xs font-semibold">Generate class invoices</button>
+          <p class="text-[11px] text-slate-500">Uses the configured class fee structures and recorded student concessions. Daily scheduled maintenance applies eligible late fees and push reminders after deployment.</p>
+        </div>
+        <div id="advancedPayrollCard" class="card p-5 space-y-2 hidden">
+          <h3 class="font-bold text-sm">Payroll Calculation</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><input id="payrollMonth" type="month" class="border rounded-lg p-2 text-sm" /><input id="payrollWorkingDays" type="number" min="1" max="31" class="border rounded-lg p-2 text-sm" placeholder="Working days (optional)" /></div>
+          <button id="calculatePayrollBtn" class="bg-indigo-600 text-white px-4 py-2 rounded-lg text-xs font-semibold">Calculate monthly payroll</button>
+          <p class="text-[11px] text-amber-700">Verify working days, approved LWP, allowances, deductions and statutory requirements before approving salary payments.</p>
+        </div>
+        <div id="advancedReportCard" class="card p-5 space-y-2 hidden">
+          <h3 class="font-bold text-sm">Generate Report Cards</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><input id="reportClass" class="border rounded-lg p-2 text-sm" placeholder="Class / Division" /><input id="reportExam" class="border rounded-lg p-2 text-sm" placeholder="Exam name (must match marks)" /><input id="reportTerm" class="border rounded-lg p-2 text-sm" placeholder="Term" /><input id="reportYear" class="border rounded-lg p-2 text-sm" placeholder="Academic year" /></div>
+          <button id="generateReportCardsBtn" class="bg-indigo-600 text-white px-4 py-2 rounded-lg text-xs font-semibold">Generate report cards</button>
+          <p class="text-[11px] text-amber-700">Default percentage grade scale is provided. Confirm and configure your Maharashtra State Board / CBSE school policy before publishing.</p>
+        </div>
+        <div id="advancedQuizCard" class="card p-5 space-y-2 hidden">
+          <h3 class="font-bold text-sm">Student Online Quiz</h3>
+          <button id="loadQuizzesBtn" class="bg-indigo-600 text-white px-4 py-2 rounded-lg text-xs font-semibold">Load published quizzes</button>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <select id="quizGroupSelect" class="border rounded-lg p-2 text-sm flex-1"><option value="">Choose a quiz</option></select>
+            <button id="startSelectedQuizBtn" class="hidden bg-indigo-700 text-white px-4 py-2 rounded-lg text-xs font-semibold">Start timed quiz</button>
+          </div>
+          <div id="quizTimer" class="text-sm font-bold text-amber-700" aria-live="polite"></div>
+          <div id="studentQuizList" class="space-y-2"></div>
+          <button id="submitQuizBtn" class="hidden bg-emerald-600 text-white px-4 py-2 rounded-lg text-xs font-semibold">Submit answers & auto-grade</button>
+        </div>
+        <div id="advancedConsentCard" class="card p-5 space-y-2">
+          <h3 class="font-bold text-sm">Communication Consent</h3>
+          <p class="text-xs text-slate-600">Choose whether the school may send SMS or WhatsApp messages to your registered number. You can change this choice any time. Push notifications are controlled by the device permission above.</p>
+          <label class="flex gap-2 text-xs items-center"><input id="consentSms" type="checkbox"> I agree to receive school SMS messages.</label>
+          <label class="flex gap-2 text-xs items-center"><input id="consentWhatsApp" type="checkbox"> I agree to receive school WhatsApp messages.</label>
+          <button id="saveConsentBtn" class="bg-slate-800 text-white px-4 py-2 rounded-lg text-xs font-semibold">Save communication choices</button>
+        </div>
+        <div id="advancedMobileCard" class="card p-5 space-y-2">
+          <h3 class="font-bold text-sm">Mobile App Installation</h3>
+          <p class="text-xs text-slate-600">School Axis is an installable PWA. Use your browser menu → Install app / Add to Home Screen. A Capacitor Android/iOS build starter and device setup guide are included in the ZIP; signed APK/IPA binaries still require Android Studio/Xcode and signing credentials.</p>
         </div>
       </section>
 

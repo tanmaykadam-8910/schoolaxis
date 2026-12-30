@@ -65,3 +65,8 @@ firebase deploy --only functions
 - Cloud Functions/Database/Storage rules Emulator मध्ये तपासा. Firebase Functions deployment साठी billing plan लागू शकतो; खर्च alerts सेट करा.
 - WhatsApp/SMS/Push notifications, biometric/RFID, continuous live GPS, direct Tally sync आणि native mobile apps साठी वेगळे provider/hardware/build work बाकी आहे.
 - ही ZIP starter build आहे. Live Firebase deploy, वास्तविक Razorpay transaction आणि device-level E2E tests या वातावरणात झालेले नाहीत. आधी test project आणि test accounts वापरा.
+
+## Super Admin mobile जोडणी — जलद मार्ग
+- Firebase Console मध्ये Phone provider Enable करा, SMS region policy मध्ये India (+91) allow करा आणि deployed HTTPS hostname Authorized domains मध्ये ठेवा.
+- Windows वर `connect-super-admin.cmd` चालवा; owner phone `+91XXXXXXXXXX` आणि Firebase service-account JSON चा local path द्या. JSON ZIP/site मध्ये ठेवू नका.
+- मग `https://YOUR-HOST/super-admin.html` वर त्याच नंबरने OTP login करा. पूर्ण कारणे व troubleshooting `OTP_SETUP_GUIDE_MR.md` मध्ये आहेत.

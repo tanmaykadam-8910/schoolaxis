@@ -12,13 +12,24 @@
       "*TEMPLATE*.md",
       "INTEGRATIONS_STATUS.md",
       "functions/**",
+      "connect-super-admin.cmd",
+      "**/*serviceAccount*.json",
+      "**/*firebase-adminsdk*.json",
+      "**/.env*",
+      "mobile/**",
+      "README_MOBILE_APPS_MR.md",
+      "BACKUP_RESTORE_MR.md",
+      "RFID_BRIDGE_PROTOCOL_MR.md",
+      "rfid-send-example.cjs",
       "database.rules.json",
       "storage.rules",
       ".firebaserc",
       "FIREBASE_RULES_GUIDE_MR.md",
       "SCHOOL_RULES_TEMPLATE_MR_EN.md",
       "QA_REPORT.txt",
-      "FEATURES_STATUS_MR.md"
+      "FEATURES_STATUS_MR.md",
+      "migrate-school-logins.cmd",
+      "migrate-login-ids.js"
     ],
     "headers": [
       {

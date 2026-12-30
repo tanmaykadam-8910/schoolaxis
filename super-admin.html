@@ -33,20 +33,52 @@
       </div>
       <div data-language-picker class="mb-4 p-3 rounded-xl bg-slate-900/60 border border-slate-700" data-compact="false"></div>
       <div class="space-y-4">
-        <div>
-          <label class="block text-xs text-slate-300 mb-1">Owner mobile number</label>
-          <input type="tel" id="adminPhone" inputmode="tel" autocomplete="tel" placeholder="10-digit registered mobile number" required />
-        </div>
-        <button type="button" id="adminSendOtpBtn" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-semibold py-2.5 rounded-xl transition">Send OTP</button>
-        <div id="admin-recaptcha-container" class="flex justify-center"></div>
-        <div id="adminOtpSection" class="hidden space-y-2">
-          <label class="block text-xs text-slate-300 mb-1">6-digit verification code</label>
-          <input type="text" id="adminOtp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="Enter OTP" />
-          <button type="button" id="adminVerifyOtpBtn" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-semibold py-2.5 rounded-xl">Verify & Continue</button>
-        </div>
+        <section class="rounded-xl border border-slate-700 bg-slate-900/60 p-3 space-y-2">
+          <h2 class="text-sm font-bold text-white">Owner Login</h2>
+          <label class="block text-xs text-slate-300">Username</label>
+          <input type="text" id="adminUsername" autocomplete="username" placeholder="Enter owner username" />
+          <label class="block text-xs text-slate-300">Password</label>
+          <input type="password" id="adminPassword" autocomplete="current-password" placeholder="Enter password" />
+          <button type="button" id="adminPasswordLoginBtn" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-semibold py-2.5 rounded-xl">Login</button>
+          <div class="flex flex-wrap justify-between gap-2 text-xs">
+            <button type="button" id="adminOtpLoginToggle" class="text-cyan-300 underline">Login with mobile OTP</button>
+            <button type="button" id="adminForgotPasswordBtn" class="text-cyan-300 underline">Forgot password?</button>
+          </div>
+        </section>
+        <section id="adminOtpLoginArea" class="hidden rounded-xl border border-slate-700 bg-slate-900/50 p-3 space-y-3">
+          <div class="text-xs font-semibold text-slate-200" id="adminOtpHeading">Mobile OTP Login</div>
+          <div>
+            <label class="block text-xs text-slate-300 mb-1">Registered owner mobile number</label>
+            <input type="tel" id="adminPhone" inputmode="tel" autocomplete="tel" placeholder="10-digit registered mobile number" />
+          </div>
+          <button type="button" id="adminSendOtpBtn" class="w-full bg-slate-700 hover:bg-slate-600 text-white font-semibold py-2.5 rounded-xl transition">Send OTP</button>
+          <div id="admin-recaptcha-container" class="flex justify-center"></div>
+          <div id="adminOtpSection" class="hidden space-y-2">
+            <label class="block text-xs text-slate-300 mb-1">6-digit verification code</label>
+            <input type="text" id="adminOtp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="Enter OTP" />
+            <button type="button" id="adminVerifyOtpBtn" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-semibold py-2.5 rounded-xl">Verify OTP</button>
+          </div>
+        </section>
+        <section id="adminResetPasswordSection" class="hidden rounded-xl border border-amber-400/40 bg-amber-950/40 p-3 space-y-2">
+          <h3 class="text-sm font-bold text-amber-200">Set / Reset Owner Password</h3>
+          <p class="text-xs text-slate-300">OTP verified. Set a new password (minimum 8 characters with letters and numbers). A temporary password must be changed before opening the dashboard.</p>
+          <input type="password" id="adminNewPassword" autocomplete="new-password" placeholder="New password (8+ characters)" />
+          <input type="password" id="adminConfirmPassword" autocomplete="new-password" placeholder="Confirm new password" />
+          <button type="button" id="adminSavePasswordBtn" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-semibold py-2.5 rounded-xl">Save Password & Continue</button>
+        </section>
         <p id="adminAuthMessage" class="text-xs text-slate-300" aria-live="polite"></p>
         <button type="button" id="adminRefreshClaimBtn" class="hidden text-xs underline text-cyan-300">Check Super Admin access again</button>
       </div>
+      <details class="mt-4 rounded-xl border border-slate-700 bg-slate-900/70 p-3 text-xs text-slate-300">
+        <summary class="cursor-pointer font-semibold text-cyan-300">OTP not arriving or access denied?</summary>
+        <ol class="list-decimal pl-5 mt-2 space-y-1">
+          <li>Open this portal on the deployed HTTPS website, not by opening the HTML file from the ZIP.</li>
+          <li>Enable Phone sign-in and allow India (+91) in Firebase Authentication SMS region policy.</li>
+          <li>Add your website hostname under Firebase Authentication → Settings → Authorized domains.</li>
+          <li>Run <code>connect-super-admin.cmd</code> once to assign the Super Admin role to the same +91 mobile number.</li>
+        </ol>
+        <p class="mt-2 text-slate-400">Firebase Project: schoolaxis8910. Never share OTP codes or service-account files.</p>
+      </details>
       <p class="mt-4 text-center text-xs text-slate-400">Authorized system administrators only.</p>
     </div>
   </div>
@@ -95,12 +127,13 @@
         <p class="text-xs text-slate-500 break-all">Webhook URL: https://asia-south1-schoolaxis8910.cloudfunctions.net/razorpayWebhook</p>
       </section>
 
+      <section class="card p-4 flex flex-wrap items-center justify-between gap-3"><div><h2 class="font-bold">Integrations, RFID & Backups</h2><p class="text-xs text-slate-400">Configure push/WhatsApp identifiers, register attendance bridge devices and view daily backup status.</p></div><a href="./integrations-admin.html" class="bg-indigo-600 hover:bg-indigo-500 px-4 py-2 rounded-xl text-xs font-semibold">Open Integration Admin</a></section>
       <section class="card p-4 space-y-2">
         <h2 class="font-bold">Account & Password Security</h2>
-        <p class="text-xs text-slate-300">School Axis uses verified mobile OTP sign-in. There is no stored password for anyone to view—not even Super Admin. A user who forgets access signs in again with their registered phone and OTP. Super Admin can disable an account or revoke its active sessions; never share OTP codes.</p>
+        <p class="text-xs text-slate-300">School Axis supports username/password and registered mobile OTP login. Passwords are stored only as server-side salted hashes and can never be viewed—not even by Super Admin. Forgotten passwords are reset after registered-phone OTP verification. Super Admin can disable accounts or revoke active sessions; never share OTP codes.</p>
       </section>
       <section class="card p-6 space-y-4">
-        <div><h2 class="font-bold">Create Teacher / Student Login</h2><p class="text-xs text-slate-400">Accounts sign in with a verified mobile OTP. No password is created, displayed or stored.</p></div>
+        <div><h2 class="font-bold">Create Teacher / Student Login</h2><p class="text-xs text-slate-400">Accounts can sign in with username/password after setting a password, or directly with verified mobile OTP. A first password is set only after OTP verification.</p></div>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
           <div><label class="block text-xs text-slate-400 mb-1">School ID</label><input id="newUserSchoolId" required /></div>
           <div><label class="block text-xs text-slate-400 mb-1">Role</label><select id="newUserRole"><option value="teacher">Teacher</option><option value="student">Student</option><option value="parent">Parent / Guardian</option><option value="accountant">Accountant</option><option value="clerk">Clerk</option><option value="librarian">Librarian</option><option value="driver">Driver</option></select></div>
@@ -113,7 +146,7 @@
         <div class="flex flex-wrap gap-3 items-center"><button id="createSchoolUserBtn" type="button" class="bg-emerald-600 hover:bg-emerald-500 px-5 py-2 rounded-xl text-xs font-semibold">Create User Account</button><span id="createUserMessage" class="text-xs text-slate-300" aria-live="polite"></span></div>
       </section>
       <section class="card p-6 space-y-4">
-        <div><h2 class="font-bold">Manage School Accounts</h2><p class="text-xs text-slate-400">View account role/status, pause access or revoke sessions. Passwords are never stored or visible; users recover access by phone OTP.</p></div>
+        <div><h2 class="font-bold">Manage School Accounts</h2><p class="text-xs text-slate-400">View account role/status, pause access or revoke sessions. Password hashes are server-only and never visible; users recover access with registered-phone OTP.</p></div>
         <div class="flex flex-wrap gap-3"><input id="manageUsersSchoolId" class="max-w-xs" placeholder="School ID" /><button id="loadSchoolUsersBtn" type="button" class="bg-indigo-600 hover:bg-indigo-500 px-4 py-2 rounded-xl text-xs">Load Users</button><span id="manageUsersMessage" class="text-xs text-slate-300" aria-live="polite"></span></div>
         <div class="overflow-x-auto"><table class="w-full text-xs text-left"><thead class="text-slate-400 bg-slate-900"><tr><th class="p-3">Name</th><th class="p-3">Role</th><th class="p-3">Login ID</th><th class="p-3">Phone</th><th class="p-3">Status</th><th class="p-3">Actions</th></tr></thead><tbody id="schoolUsersTable" class="divide-y divide-slate-800"></tbody></table></div>
       </section>
