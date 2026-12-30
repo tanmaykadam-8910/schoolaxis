@@ -74,3 +74,12 @@ node migrate-login-ids.js
 ```
 
 हा migration फक्त username-to-UID index तयार करतो; तो कोणाचाही password तयार किंवा वाचत नाही. वापरकर्ता registered phone OTP ने login करून Forgot Password / Set Password पर्यायाने स्वतःचा password तयार करतो. Login ID मध्ये फक्त अक्षरे, अंक, underscore आणि dash वापरा; प्रत्येक Login ID संपूर्ण School Axis मध्ये unique असावा.
+
+
+## G. स्क्रीनवर `internal-error` दिसल्यास
+
+- हा Firebase Authentication कडून आलेला तांत्रिक error आहे; तो स्वतःहून Super Admin permission आहे किंवा नाही हे सांगत नाही.
+- नवीन आवृत्ती raw provider/internal error text वापरकर्त्याला दाखवण्याऐवजी स्पष्ट troubleshooting सूचना दाखवते.
+- OTP Troubleshooting मध्ये चार पायऱ्या स्पष्टपणे दिसतात: HTTPS Hosting, Phone provider + India SMS region, Authorized domain + billing/reCAPTCHA, आणि त्याच +91 नंबरला Super Admin claim देणे.
+- बदल deploy केल्यानंतर browser मध्ये hard refresh करा किंवा site cache clear करा. Service worker cache `schoolaxis-pwa-v16` वर अपडेट केला आहे.
+- OTP SMS प्रत्यक्ष पोहोचल्याची खात्री फक्त Firebase Console मधील SMS usage/logs व registered फोनवरून करता येईल.

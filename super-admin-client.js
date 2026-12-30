@@ -41,9 +41,17 @@ function authErrorHelp(error) {
     'network-request-failed': 'Network request failed. Check internet access, browser restrictions and try again.',
     'app-not-authorized': 'The Firebase API key/app is not authorized for this domain. Check Firebase project settings and API key restrictions.',
     'user-disabled': 'This Firebase user is disabled. Ask the system owner to check Authentication → Users.',
-    'web-storage-unsupported': 'This browser blocks the storage needed by Firebase Authentication. Allow site storage or use another browser.'
+    'web-storage-unsupported': 'This browser blocks the storage needed by Firebase Authentication. Allow site storage or use another browser.',
+    'internal-error': 'Firebase returned an internal verification error. Check the Firebase Web App config, HTTPS authorized domain, Phone provider, reCAPTCHA and browser network access. Do not keep requesting OTP repeatedly.',
+    'invalid-verification-code': 'The OTP is incorrect. Enter the newest 6-digit code received by SMS.',
+    'code-expired': 'This OTP has expired. Request a new code and use it promptly.',
+    'session-expired': 'The verification session expired. Reload the page and request a new OTP.',
+    'missing-phone-number': 'Enter the registered mobile number, including the +91 country code if needed.',
+    'invalid-verification-id': 'The OTP session is no longer valid. Reload the page and request a new OTP.'
   };
-  return map[code] || error?.message || 'Firebase OTP failed. Check Phone provider, India SMS region policy, authorized domain and billing settings.';
+  // Keep provider/internal stack details in the developer console only. Show users actionable help.
+  if (!map[code]) console.warn('Super Admin authentication error:', code || 'unknown', error);
+  return map[code] || 'OTP verification could not be completed. Check the registered +91 number, Firebase Phone sign-in, India SMS policy, authorized HTTPS domain, reCAPTCHA, billing and network connection.';
 }
 async function resetVerifier() {
   if (verifier) { try { await verifier.clear(); } catch (_) {} verifier = null; }
@@ -70,25 +78,71 @@ function showOwnerPasswordReset(message) {
   el('adminNewPassword')?.focus();
 }
 
+function setOwnerLoginProgress(message, visible = true) {
+  const panel = el('adminLoginProgress');
+  const label = el('adminLoginProgressText');
+  if (label && message) label.textContent = message;
+  if (panel) panel.classList.toggle('hidden', !visible);
+}
+
+function setOwnerLoginButtonBusy(busy) {
+  const button = el('adminPasswordLoginBtn');
+  const label = el('adminPasswordLoginBtnLabel');
+  if (button) {
+    button.disabled = busy;
+    button.setAttribute('aria-busy', busy ? 'true' : 'false');
+  }
+  if (label) label.textContent = busy ? 'Signing in…' : 'Login';
+}
+
+function ownerLoginErrorMessage(error) {
+  const code = String(error?.code || '').replace(/^functions\//, '').replace(/^auth\//, '');
+  const friendly = {
+    'unauthenticated': 'Login failed. Check that the username is tanmay and the temporary password is correct. If the password was already changed, use the new password or choose Forgot password.',
+    'permission-denied': 'This account does not currently have Super Admin permission. Run the owner setup once for the registered mobile number.',
+    'resource-exhausted': 'Too many login attempts. Wait 15 minutes before trying again.',
+    'unavailable': 'School Axis authentication service is unavailable. Check your internet connection and try again.',
+    'deadline-exceeded': 'The login request took too long. Check your internet connection and retry.',
+    'internal': 'The server could not complete login. Check that Firebase Functions are deployed in asia-south1 and review the Firebase Functions logs.'
+  };
+  return friendly[code] || error?.message || 'Login could not be completed. Please try again or use mobile OTP.';
+}
+
 async function loginAdminWithPassword() {
   const button = el('adminPasswordLoginBtn');
-  if (button) button.disabled = true;
+  if (button?.disabled) return;
+  setOwnerLoginButtonBusy(true);
+  setOwnerLoginProgress('Step 1 of 3 — checking username and password…');
+  text('adminAuthMessage', 'Please keep this page open while login is being checked.');
   try {
     const loginId = el('adminUsername')?.value.trim() || '';
     const password = el('adminPassword')?.value || '';
     if (!loginId || !password) throw new Error('Enter your owner username and password.');
+    setOwnerLoginProgress('Step 1 of 3 — checking username and password…');
     const { data } = await api.loginWithPassword({ loginId, password });
+    if (!data?.customToken) throw new Error('The server accepted the login request but did not return a secure session. Deploy the latest Firebase Functions and try again.');
+    setOwnerLoginProgress('Step 2 of 3 — creating your secure admin session…');
     await signInWithCustomToken(auth, data.customToken);
     if (el('adminPassword')) el('adminPassword').value = '';
-    await showDashboard(auth.currentUser);
+    setOwnerLoginProgress('Step 3 of 3 — verifying Super Admin permission and loading the dashboard…');
+    const opened = await showDashboard(auth.currentUser);
+    if (opened) {
+      setOwnerLoginProgress('Login complete. Super Admin dashboard is ready.', false);
+      text('adminAuthMessage', 'Login successful.');
+    }
   } catch (error) {
-    text('adminAuthMessage', error.message || 'Username or password is incorrect. Use registered mobile OTP if you forgot the password.', true);
-  } finally { if (button) button.disabled = false; }
+    setOwnerLoginProgress('', false);
+    text('adminAuthMessage', ownerLoginErrorMessage(error), true);
+  } finally {
+    setOwnerLoginButtonBusy(false);
+  }
 }
 
 async function saveOwnerPassword() {
   const button = el('adminSavePasswordBtn');
-  if (button) button.disabled = true;
+  if (button) { button.disabled = true; button.textContent = 'Saving password…'; }
+  setOwnerLoginProgress('Saving your new password securely…');
+  text('adminAuthMessage', 'Please keep this page open while the new password is saved.');
   try {
     const password = el('adminNewPassword')?.value || '';
     const confirm = el('adminConfirmPassword')?.value || '';
@@ -102,8 +156,11 @@ async function saveOwnerPassword() {
     el('adminConfirmPassword').value = '';
     el('adminResetPasswordSection')?.classList.add('hidden');
     await showDashboard(auth.currentUser);
-  } catch (error) { text('adminAuthMessage', error.message || 'Could not save the new password. Verify with your registered mobile OTP.', true); }
-  finally { if (button) button.disabled = false; }
+  } catch (error) {
+    setOwnerLoginProgress('', false);
+    text('adminAuthMessage', error.message || 'Could not save the new password. Verify with your registered mobile OTP.', true);
+  }
+  finally { if (button) { button.disabled = false; button.textContent = 'Save Password & Continue'; } }
 }
 
 function openAdminOtp(purpose) {
@@ -120,23 +177,28 @@ function openAdminOtp(purpose) {
 
 async function sendAdminOtp() {
   const button = el('adminSendOtpBtn');
-  if (button) button.disabled = true;
+  const idleLabel = otpPurpose === 'reset' ? 'Send Password Reset OTP' : 'Send OTP';
+  if (button) { button.disabled = true; button.textContent = 'Sending OTP…'; }
+  setOwnerLoginProgress('Preparing secure phone verification and requesting an OTP…');
   try {
     if (location.protocol === 'file:') throw new Error('Do not open this ZIP page directly. Deploy it to Firebase Hosting or another HTTPS website first.');
     currentPhone = phone(el('adminPhone')?.value);
     text('adminAuthMessage', `Preparing secure phone verification for ${currentPhone}...`);
     await resetVerifier();
     await ensureVerifier();
+    setOwnerLoginProgress('reCAPTCHA passed. Requesting SMS from Firebase…');
     confirmation = await signInWithPhoneNumber(auth, currentPhone, verifier);
     el('adminOtpSection')?.classList.remove('hidden');
+    setOwnerLoginProgress('', false);
     text('adminAuthMessage', `OTP request accepted for ${currentPhone}. Check SMS inbox and spam/blocked messages. Do not share the code.`);
     el('adminOtp')?.focus();
   } catch (error) {
     confirmation = null;
+    setOwnerLoginProgress('', false);
     text('adminAuthMessage', authErrorHelp(error), true);
     await resetVerifier();
   } finally {
-    if (button) button.disabled = false;
+    if (button) { button.disabled = false; button.textContent = idleLabel; }
   }
 }
 
@@ -147,20 +209,25 @@ async function showDashboard(user) {
     el('dashboard')?.classList.add('hidden');
     el('loginScreen')?.classList.remove('hidden');
     el('adminRefreshClaimBtn')?.classList.remove('hidden');
-    text('adminAuthMessage', 'OTP was verified, but this mobile does not yet have the Super Admin role. Run the included connect-super-admin.cmd once with this exact +91 number, then sign in again.', true);
-    return;
+    text('adminAuthMessage', 'Your login was verified, but this account is not assigned the Super Admin role. Run connect-super-admin.cmd once for the same registered +91 mobile number, then sign in again.', true);
+    return false;
   }
   if (token.claims.passwordChangeRequired === true) {
-    showOwnerPasswordReset('Your temporary password must be changed before the Super Admin dashboard can open.');
-    return;
+    showOwnerPasswordReset('Your temporary password was accepted. Set a new password to finish first-time setup.');
+    return false;
   }
   el('adminResetPasswordSection')?.classList.add('hidden');
   el('loginScreen')?.classList.add('hidden');
   el('dashboard')?.classList.remove('hidden');
   await loadSettings();
   await loadSchools();
+  return true;
 }
 async function verifyAdminOtp() {
+  const button = el('adminVerifyOtpBtn');
+  if (button) { button.disabled = true; button.textContent = 'Verifying OTP…'; }
+  setOwnerLoginProgress('Verifying your OTP and checking Super Admin access…');
+  text('adminAuthMessage', 'Please keep this page open while OTP verification completes.');
   try {
     const code = String(el('adminOtp')?.value || '').trim();
     if (!confirmation || !/^\d{6}$/.test(code)) throw new Error('Enter the 6-digit OTP first.');
@@ -171,12 +238,16 @@ async function verifyAdminOtp() {
       throw new Error('This mobile number is not registered as the authorized Super Admin.');
     }
     if (otpPurpose === 'reset') {
+      setOwnerLoginProgress('', false);
       showOwnerPasswordReset('Mobile OTP verified. Set a new password for the Super Admin account.');
       return;
     }
     await showDashboard(credential.user);
   } catch (error) {
+    setOwnerLoginProgress('', false);
     text('adminAuthMessage', authErrorHelp(error), true);
+  } finally {
+    if (button) { button.disabled = false; button.textContent = 'Verify OTP'; }
   }
 }
 async function loadSettings() {

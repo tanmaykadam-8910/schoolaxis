@@ -17,6 +17,11 @@
     .card { background: #1e293b; border: 1px solid #334155; border-radius: 16px; }
     input, select, textarea { background: #0f172a; border: 1px solid #475569; color: #fff; border-radius: 10px; padding: 9px 12px; width: 100%; font-size: 13px; }
     input:focus, select:focus, textarea:focus { outline: none; border-color: #6366f1; }
+    .sa-spinner { width: 14px; height: 14px; border: 2px solid #64748b; border-top-color: #67e8f9; border-radius: 50%; display: inline-block; animation: sa-spin .75s linear infinite; flex: 0 0 auto; }
+    @keyframes sa-spin { to { transform: rotate(360deg); } }
+    .sa-progress-bar { width: 38%; animation: sa-progress 1.35s ease-in-out infinite; }
+    @keyframes sa-progress { 0% { transform: translateX(-110%); } 100% { transform: translateX(280%); } }
+    @media (prefers-reduced-motion: reduce) { .sa-spinner, .sa-progress-bar { animation: none; } }
   </style>
 </head>
 <body class="min-h-screen">
@@ -39,7 +44,13 @@
           <input type="text" id="adminUsername" autocomplete="username" placeholder="Enter owner username" />
           <label class="block text-xs text-slate-300">Password</label>
           <input type="password" id="adminPassword" autocomplete="current-password" placeholder="Enter password" />
-          <button type="button" id="adminPasswordLoginBtn" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-semibold py-2.5 rounded-xl">Login</button>
+          <button type="button" id="adminPasswordLoginBtn" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-semibold py-2.5 rounded-xl transition disabled:opacity-60 disabled:cursor-not-allowed" aria-describedby="adminLoginProgress">
+            <span id="adminPasswordLoginBtnLabel">Login</span>
+          </button>
+          <div id="adminLoginProgress" class="hidden rounded-lg border border-indigo-400/30 bg-indigo-950/50 px-3 py-2.5 text-xs text-indigo-100" role="status" aria-live="polite" aria-atomic="true">
+            <div class="flex items-center gap-2"><span class="sa-spinner" aria-hidden="true"></span><span id="adminLoginProgressText">Signing in…</span></div>
+            <div class="mt-2 h-1.5 rounded-full bg-slate-700 overflow-hidden"><div class="sa-progress-bar h-full rounded-full bg-cyan-400"></div></div>
+          </div>
           <div class="flex flex-wrap justify-between gap-2 text-xs">
             <button type="button" id="adminOtpLoginToggle" class="text-cyan-300 underline">Login with mobile OTP</button>
             <button type="button" id="adminForgotPasswordBtn" class="text-cyan-300 underline">Forgot password?</button>
@@ -71,15 +82,16 @@
       </div>
       <details class="mt-4 rounded-xl border border-slate-700 bg-slate-900/70 p-3 text-xs text-slate-300">
         <summary class="cursor-pointer font-semibold text-cyan-300">OTP not arriving or access denied?</summary>
-        <ol class="list-decimal pl-5 mt-2 space-y-1">
-          <li>Open this portal on the deployed HTTPS website, not by opening the HTML file from the ZIP.</li>
-          <li>Enable Phone sign-in and allow India (+91) in Firebase Authentication SMS region policy.</li>
-          <li>Add your website hostname under Firebase Authentication → Settings → Authorized domains.</li>
-          <li>Run <code>connect-super-admin.cmd</code> once to assign the Super Admin role to the same +91 mobile number.</li>
-        </ol>
-        <p class="mt-2 text-slate-400">Firebase Project: schoolaxis8910. Never share OTP codes or service-account files.</p>
+        <div class="mt-3 space-y-2">
+          <div class="flex gap-3 rounded-lg bg-slate-800/80 p-2.5"><span class="font-bold text-cyan-300">01</span><p>Open this portal from the deployed HTTPS website. Do not open <code>super-admin.html</code> directly from the ZIP or use a <code>file://</code> address.</p></div>
+          <div class="flex gap-3 rounded-lg bg-slate-800/80 p-2.5"><span class="font-bold text-cyan-300">02</span><p>In Firebase Console → Authentication → Sign-in method, enable <strong>Phone</strong>. In SMS region policy, allow India (+91).</p></div>
+          <div class="flex gap-3 rounded-lg bg-slate-800/80 p-2.5"><span class="font-bold text-cyan-300">03</span><p>In Firebase Console → Authentication → Settings → Authorized domains, add the exact hostname used to open this portal. Also check billing, SMS quota and reCAPTCHA.</p></div>
+          <div class="flex gap-3 rounded-lg bg-slate-800/80 p-2.5"><span class="font-bold text-cyan-300">04</span><p>On the trusted owner computer, run <code>connect-super-admin.cmd</code> once and assign the <strong>same +91 mobile number</strong> used for OTP. Then sign in again.</p></div>
+        </div>
+        <p class="mt-3 text-slate-400">If the message says <code>internal-error</code>, check Firebase project configuration, HTTPS domain, reCAPTCHA and browser network access. Avoid repeated OTP attempts.</p>
+        <p class="mt-2 text-slate-400">Firebase Project: <strong>schoolaxis8910</strong>. Never share OTP codes or service-account files.</p>
       </details>
-      <p class="mt-4 text-center text-xs text-slate-400">Authorized system administrators only.</p>
+      <p class="mt-4 text-center text-xs text-slate-400">Restricted portal — authorized system administrators only.</p>
     </div>
   </div>
 
