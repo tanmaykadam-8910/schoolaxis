@@ -3,58 +3,68 @@
     "schools": {
       "$schoolId": {
         "profile": {
-          ".read": "auth != null && (auth.token.role === 'super_admin' || (auth.token.schoolId === $schoolId && (auth.token.role === 'principal' || auth.token.role === 'teacher' || auth.token.role === 'student')))",
+          ".read": "auth != null && (auth.token.role === 'super_admin' || (auth.token.schoolId === $schoolId && (auth.token.role === 'principal' || auth.token.role === 'teacher' || auth.token.role === 'student' || auth.token.role === 'parent' || auth.token.role === 'accountant' || auth.token.role === 'clerk' || auth.token.role === 'librarian' || auth.token.role === 'driver'))) ",
           ".write": "auth != null && (auth.token.role === 'super_admin' || (auth.token.schoolId === $schoolId && auth.token.role === 'principal'))"
         },
         "users": {
           "$uid": {
             ".read": "auth != null && (auth.token.role === 'super_admin' || (auth.token.schoolId === $schoolId && (auth.token.role === 'principal' || auth.uid === $uid)))",
-            ".write": "auth != null && (auth.token.role === 'super_admin' || (auth.token.schoolId === $schoolId && auth.token.role === 'principal'))"
+            ".write": false
           }
         },
         "students": {
           "$uid": {
-            ".read": "auth != null && (auth.token.role === 'super_admin' || (auth.token.schoolId === $schoolId && (auth.token.role === 'principal' || auth.token.role === 'teacher' || auth.uid === $uid)))",
-            ".write": "auth != null && (auth.token.role === 'super_admin' || (auth.token.schoolId === $schoolId && auth.token.role === 'principal'))"
+            ".read": "auth != null && (auth.token.role === 'super_admin' || (auth.token.schoolId === $schoolId && (auth.token.role === 'principal' || auth.uid === $uid)))",
+            ".write": false
           }
         },
         "teachers": {
           "$uid": {
             ".read": "auth != null && (auth.token.role === 'super_admin' || (auth.token.schoolId === $schoolId && (auth.token.role === 'principal' || auth.uid === $uid)))",
-            ".write": "auth != null && (auth.token.role === 'super_admin' || (auth.token.schoolId === $schoolId && auth.token.role === 'principal'))"
+            ".write": false
           }
         },
         "attendance": {
-          "$recordId": {
-            ".read": "auth != null && (auth.token.role === 'super_admin' || (auth.token.schoolId === $schoolId && (auth.token.role === 'principal' || auth.token.role === 'teacher' || auth.uid === data.child('studentUid').val())))",
-            ".write": "auth != null && (auth.token.role === 'super_admin' || (auth.token.schoolId === $schoolId && (auth.token.role === 'principal' || auth.token.role === 'teacher')))"
-          }
+          ".read": false,
+          ".write": false
         },
         "notices": {
-          ".read": "auth != null && (auth.token.role === 'super_admin' || (auth.token.schoolId === $schoolId && (auth.token.role === 'principal' || auth.token.role === 'teacher' || auth.token.role === 'student')))",
-          "$noticeId": {
-            ".write": "auth != null && (auth.token.role === 'super_admin' || (auth.token.schoolId === $schoolId && (auth.token.role === 'principal' || auth.token.role === 'teacher')))"
-          }
+          ".read": false,
+          ".write": false
         },
         "fees": {
-          "$uid": {
-            ".read": "auth != null && (auth.token.role === 'super_admin' || (auth.token.schoolId === $schoolId && (auth.token.role === 'principal' || auth.uid === $uid)))",
-            ".write": "auth != null && (auth.token.role === 'super_admin' || (auth.token.schoolId === $schoolId && auth.token.role === 'principal'))"
-          }
+          ".read": false,
+          ".write": false
         },
         "rules": {
-          ".read": "auth != null && (auth.token.role === 'super_admin' || (auth.token.schoolId === $schoolId && (auth.token.role === 'principal' || auth.token.role === 'teacher' || auth.token.role === 'student')))",
+          ".read": "auth != null && (auth.token.role === 'super_admin' || auth.token.schoolId === $schoolId)",
           ".write": "auth != null && (auth.token.role === 'super_admin' || (auth.token.schoolId === $schoolId && auth.token.role === 'principal'))"
         },
         "chats": {
-          "$classId": {
-            ".read": "auth != null && (auth.token.role === 'super_admin' || (auth.token.schoolId === $schoolId && (auth.token.role === 'principal' || auth.token.role === 'teacher' || auth.token.role === 'student')))",
-            "$messageId": {
-              ".write": "auth != null && (auth.token.role === 'super_admin' || (auth.token.schoolId === $schoolId && (auth.token.role === 'principal' || auth.token.role === 'teacher' || auth.token.role === 'student')))"
-            }
-          }
+          ".read": false,
+          ".write": false
+        },
+        "modules": {
+          ".read": false,
+          ".write": false
+        },
+        "auditLog": {
+          ".read": false,
+          ".write": false
         }
       }
+    },
+    "paymentOrders": {
+      ".read": false,
+      ".write": false
+    },
+    "systemConfig": {
+      ".read": false,
+      ".write": false
+    },
+    "publicRateLimits": {
+      ".read": false,
+      ".write": false
     }
   }
 }

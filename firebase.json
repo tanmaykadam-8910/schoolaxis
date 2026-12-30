@@ -6,12 +6,19 @@
       "**/.*",
       "**/node_modules/**",
       "README_PUBLISH.txt",
+      "QA_REPORT.txt",
+      "*SETUP*.md",
+      "*GUIDE*.md",
+      "*TEMPLATE*.md",
+      "INTEGRATIONS_STATUS.md",
+      "functions/**",
       "database.rules.json",
       "storage.rules",
       ".firebaserc",
       "FIREBASE_RULES_GUIDE_MR.md",
       "SCHOOL_RULES_TEMPLATE_MR_EN.md",
-      "QA_REPORT.txt"
+      "QA_REPORT.txt",
+      "FEATURES_STATUS_MR.md"
     ],
     "headers": [
       {
@@ -39,5 +46,8 @@
   },
   "storage": {
     "rules": "storage.rules"
+  },
+  "functions": {
+    "source": "functions"
   }
 }

@@ -1,7 +1,7 @@
 {
   "name": "School Axis ERP - Go Digital",
   "short_name": "School Axis",
-  "description": "School Axis - Go Digital. School management portal for principals, teachers and students.",
+  "description": "School Axis - Go Digital. School management and learning portal for schools, teachers, students and parents.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
@@ -23,10 +23,7 @@
     }
   ],
   "shortcuts": [
-    {
-      "name": "School Axis Super Admin Portal",
-      "short_name": "Admin",
-      "url": "/super-admin.html"
-    }
+    { "name": "School Axis Super Admin Portal", "short_name": "Admin", "url": "/super-admin.html" },
+    { "name": "School Website Preview", "short_name": "Website", "url": "/website.html" }
   ]
 }

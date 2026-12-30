@@ -1,0 +1,6 @@
+School Axis · GO DIGITAL
+ERP Full Feature Starter
+Package build: 2026-12-31
+Default UI language: English
+Module collections: 31
+See README_PUBLISH.txt, FEATURES_STATUS_MR.md, INTEGRATIONS_STATUS.md and QA_REPORT.txt before deployment.

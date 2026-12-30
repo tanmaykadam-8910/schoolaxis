@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="mr">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -10,6 +10,8 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
   <script type="module" src="./firebase-init.js"></script>
+  <script type="module" src="./portal-auth.js"></script>
+  <script type="module" src="./erp-modules.js"></script>
   <script src="./language.js" defer></script>
   <style>
     body { font-family: system-ui, -apple-system, sans-serif; background: #f1f5f9; color: #0f172a; }
@@ -26,40 +28,27 @@
         <img src="./icon-192.webp" alt="School Axis — Go Digital" class="w-16 h-16 rounded-2xl mx-auto mb-3 shadow-md" />
         <h1 class="text-2xl font-bold text-slate-900">School Axis</h1>
         <p class="text-teal-700 text-xs font-bold tracking-[0.22em] mt-1">GO DIGITAL</p>
-        <p class="text-slate-500 text-xs mt-1">Principal • Teacher • Student लॉगिन</p>
+        <p class="text-slate-500 text-xs mt-1">Principal • Teacher • Student • Parent • Staff Login</p>
       </div>
       <div data-language-picker class="mb-4 p-3 rounded-xl bg-slate-50 border" data-compact="false"></div>
 
-      <form id="portalLoginForm" class="space-y-3.5">
+      <div class="space-y-3.5">
         <div>
-          <label class="text-xs font-semibold text-slate-600 block mb-1">Role</label>
-          <select id="roleSelect" class="font-semibold bg-white">
-            <option value="Principal">Principal</option>
-            <option value="Teacher">Teacher</option>
-            <option value="Student">Student</option>
-          </select>
+          <label class="text-xs font-semibold text-slate-600 block mb-1">Registered mobile number</label>
+          <input type="tel" id="loginPhone" inputmode="tel" autocomplete="tel" placeholder="10-digit mobile number" required />
         </div>
-        <div>
-          <label class="text-xs font-semibold text-slate-600 block mb-1">School ID *</label>
-          <input type="text" id="loginSchoolId" placeholder="SCH001" required class="uppercase font-mono font-bold" />
+        <button type="button" id="sendOtpBtn" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 rounded-xl transition">Send OTP</button>
+        <div id="recaptcha-container" class="flex justify-center"></div>
+        <div id="otpSection" class="hidden space-y-2">
+          <label class="text-xs font-semibold text-slate-600 block mb-1">6-digit verification code</label>
+          <input type="text" id="verifyOtp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="Enter OTP" />
+          <button type="button" id="verifyOtpBtn" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-xl">Verify OTP & Login</button>
         </div>
-        <div>
-          <label id="userIdLabel" class="text-xs font-semibold text-slate-600 block mb-1">Principal ID *</label>
-          <input type="text" id="loginUserId" placeholder="PRIN01" required class="uppercase font-mono" />
-        </div>
-        <div>
-          <label class="text-xs font-semibold text-slate-600 block mb-1">Password *</label>
-          <input type="password" id="loginPass" placeholder="1234" required />
-        </div>
-        <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 rounded-xl transition">
-          Login
-        </button>
-      </form>
-
-      <div class="mt-4 p-3 bg-slate-50 rounded-xl text-xs text-slate-600 border space-y-1">
-        <div class="font-bold">Demo Logins (School ID: SCH001, Pass: 1234):</div>
-        <div>• Principal: <code>PRIN01</code> | Teacher: <code>TCH01</code> | Student: <code>STD01</code></div>
+        <p id="authMessage" class="text-xs text-slate-500" aria-live="polite"></p>
       </div>
+      <a id="dealerContact" class="hidden block mt-4 text-center text-xs font-semibold text-indigo-700 underline" href="#">Contact Dealer</a>
+
+      <p class="mt-4 text-center text-xs text-slate-500">Use the login details provided by your school administrator.</p>
     </div>
   </div>
 
@@ -82,11 +71,12 @@
 
     <nav class="bg-white border-b px-4 py-2 flex flex-wrap gap-1.5 text-xs font-semibold">
       <button onclick="showTab('overview')" class="px-3 py-2 rounded-xl bg-indigo-50 text-indigo-700">Dashboard</button>
-      <button onclick="showTab('attendance')" class="px-3 py-2 rounded-xl hover:bg-slate-100">Attendance</button>
-      <button onclick="showTab('mcq')" class="px-3 py-2 rounded-xl hover:bg-slate-100">Weekly MCQ</button>
-      <button onclick="showTab('notices')" class="px-3 py-2 rounded-xl hover:bg-slate-100">Notices</button>
-      <button onclick="showTab('chat')" class="px-3 py-2 rounded-xl hover:bg-slate-100">Class Chat</button>
+      <button onclick="showTab('attendance')" class="px-3 py-2 rounded-xl hover:bg-slate-100">Attendance (Demo)</button>
+      <button onclick="showTab('mcq')" class="px-3 py-2 rounded-xl hover:bg-slate-100">Weekly MCQ (Demo)</button>
+      <button onclick="showTab('notices')" class="px-3 py-2 rounded-xl hover:bg-slate-100">Notices (Demo)</button>
+      <button onclick="showTab('chat')" class="px-3 py-2 rounded-xl hover:bg-slate-100">Class Chat (Demo)</button>
       <button onclick="showTab('fees')" class="px-3 py-2 rounded-xl hover:bg-slate-100">Fees</button>
+      <button onclick="showTab('modules')" class="px-3 py-2 rounded-xl hover:bg-slate-100">ERP Modules</button>
       <button onclick="showTab('gps')" class="px-3 py-2 rounded-xl hover:bg-slate-100">Bus GPS</button>
       <button onclick="showTab('settings')" class="px-3 py-2 rounded-xl hover:bg-slate-100">Settings</button>
     </nav>
@@ -94,13 +84,17 @@
     <main class="p-4 sm:p-6 max-w-5xl mx-auto w-full flex-1 space-y-4">
       <section id="tab-overview" class="tab-section">
         <div class="card p-5 space-y-3">
-          <h2 class="text-lg font-bold">स्वागत आहे!</h2>
-          <p class="text-xs text-slate-600">हा School Portal फक्त Principal, Teacher आणि Student यांच्यासाठी स्वतंत्र बनवलेला आहे. यात Super Admin चा कोणताही अ‍ॅक्सेस नाही.</p>
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
-            <div class="p-4 bg-indigo-50 rounded-xl border border-indigo-100"><span class="text-indigo-600 font-semibold">Offline Support</span><p class="font-bold text-sm mt-1">PWA + LocalStorage Active</p></div>
-            <div class="p-4 bg-emerald-50 rounded-xl border border-emerald-100"><span class="text-emerald-600 font-semibold">Subscription Status</span><p class="font-bold text-sm text-emerald-700 mt-1">Active</p></div>
-            <div class="p-4 bg-purple-50 rounded-xl border border-purple-100"><span class="text-purple-600 font-semibold">तुमची भूमिका</span><p id="roleBadge" class="font-bold text-sm text-purple-700 mt-1"></p></div>
+          <h2 class="text-lg font-bold">Welcome to School Axis</h2>
+          <p class="text-xs text-slate-600">This portal provides role-based access for Principal, Teachers, Students, Parents and school staff. Super Admin access is available only from the separate Super Admin portal.</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
+            <div class="p-4 bg-indigo-50 rounded-xl border border-indigo-100"><span class="text-indigo-600 font-semibold">Total Student Profiles</span><p id="summaryStudents" class="font-bold text-xl mt-1">—</p></div>
+            <div class="p-4 bg-emerald-50 rounded-xl border border-emerald-100"><span class="text-emerald-600 font-semibold">Fees Collected Today</span><p id="summaryFees" class="font-bold text-xl text-emerald-700 mt-1">—</p></div>
+            <div class="p-4 bg-purple-50 rounded-xl border border-purple-100"><span class="text-purple-600 font-semibold">Students Present / Absent</span><p id="summaryAttendance" class="font-bold text-xl text-purple-700 mt-1">—</p></div>
+            <div class="p-4 bg-amber-50 rounded-xl border border-amber-100"><span class="text-amber-700 font-semibold">Teachers Present Today</span><p id="summaryTeachers" class="font-bold text-xl mt-1">—</p></div>
+            <div class="p-4 bg-rose-50 rounded-xl border border-rose-100"><span class="text-rose-700 font-semibold">Expenses Today</span><p id="summaryExpenses" class="font-bold text-xl mt-1">—</p></div>
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200"><span class="text-slate-600 font-semibold">Your Role</span><p id="roleBadge" class="font-bold text-xl mt-1"></p></div>
           </div>
+          <div id="subscriptionBanner" class="p-3 rounded-xl border bg-slate-50 text-sm"></div>
         </div>
       </section>
 
@@ -116,16 +110,16 @@
         <div class="card p-5 space-y-4">
           <h2 class="text-base font-bold">Weekly MCQ</h2>
           <div id="mcqTeacherBox" class="hidden p-4 bg-slate-50 rounded-xl border space-y-2.5">
-            <p class="text-xs font-bold">शिक्षक: नवीन MCQ प्रश्न जोडा</p>
-            <input type="text" id="mcqQ" placeholder="प्रश्न लिहा..." />
+            <p class="text-xs font-bold">Teacher: Add a new MCQ question</p>
+            <input type="text" id="mcqQ" placeholder="Enter question..." />
             <div class="grid grid-cols-2 gap-2">
-              <input type="text" id="mcqA" placeholder="पर्याय A" />
-              <input type="text" id="mcqB" placeholder="पर्याय B" />
-              <input type="text" id="mcqC" placeholder="पर्याय C" />
-              <input type="text" id="mcqD" placeholder="पर्याय D" />
+              <input type="text" id="mcqA" placeholder="Option A" />
+              <input type="text" id="mcqB" placeholder="Option B" />
+              <input type="text" id="mcqC" placeholder="Option C" />
+              <input type="text" id="mcqD" placeholder="Option D" />
             </div>
-            <select id="mcqCorrect"><option value="A">बरोबर उत्तर: A</option><option value="B">बरोबर उत्तर: B</option><option value="C">बरोबर उत्तर: C</option><option value="D">बरोबर उत्तर: D</option></select>
-            <button onclick="addMCQ()" class="bg-indigo-600 text-white px-4 py-2 rounded-xl text-xs font-semibold">प्रश्न सेव्ह करा</button>
+            <select id="mcqCorrect"><option value="A">Correct answer: A</option><option value="B">Correct answer: B</option><option value="C">Correct answer: C</option><option value="D">Correct answer: D</option></select>
+            <button onclick="addMCQ()" class="bg-indigo-600 text-white px-4 py-2 rounded-xl text-xs font-semibold">Save question</button>
           </div>
           <div id="mcqList" class="space-y-3"></div>
         </div>
@@ -133,10 +127,10 @@
 
       <section id="tab-notices" class="tab-section hidden">
         <div class="card p-5 space-y-3">
-          <h2 class="text-base font-bold">नोटीस बोर्ड (Notices)</h2>
+          <h2 class="text-base font-bold">Notices (Legacy Demo)</h2>
           <div id="noticePostBox" class="hidden space-y-2 p-3 bg-slate-50 rounded-xl border">
-            <input type="text" id="noticeTitle" placeholder="नोटीस शीर्षक" />
-            <textarea id="noticeBody" rows="2" placeholder="सूचना लिहा..."></textarea>
+            <input type="text" id="noticeTitle" placeholder="Notice title" />
+            <textarea id="noticeBody" rows="2" placeholder="Write a notice..."></textarea>
             <button onclick="postNotice()" class="bg-indigo-600 text-white px-4 py-2 rounded-xl text-xs font-semibold">Publish Notice</button>
           </div>
           <div id="noticeList" class="space-y-2 text-xs"></div>
@@ -148,13 +142,13 @@
           <div class="flex flex-wrap items-center justify-between gap-2">
             <h2 class="text-base font-bold">Class Chat</h2>
             <select id="chatModeSelect" onchange="changeChatMode()" class="w-auto text-xs hidden">
-              <option value="ALL">All Allow (सर्वजण मेसेज करू शकतात)</option>
-              <option value="ADMIN">Only Admin (फक्त शिक्षक/मुख्याध्यापक)</option>
+              <option value="ALL">All users may send messages</option>
+              <option value="ADMIN">Only Teacher / Principal</option>
             </select>
           </div>
           <div id="chatMessages" class="h-60 overflow-y-auto bg-slate-100 p-3 rounded-xl space-y-2 text-xs"></div>
           <div class="flex gap-2">
-            <input type="text" id="chatInput" placeholder="मेसेज लिहा..." />
+            <input type="text" id="chatInput" placeholder="Type a message..." />
             <button onclick="sendChat()" class="bg-emerald-600 text-white px-5 py-2 rounded-xl text-xs font-semibold">Send</button>
           </div>
         </div>
@@ -163,24 +157,63 @@
       <section id="tab-fees" class="tab-section hidden">
         <div class="card p-5 space-y-4">
           <h2 class="text-base font-bold">Fees</h2>
-          <p class="text-xs text-amber-700 font-semibold">Demo figures only — real payment verification is not connected.</p>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-            <div class="p-4 bg-slate-50 rounded-xl border"><span class="text-slate-500">एकूण फी</span><p class="text-2xl font-bold mt-1">₹25,000</p></div>
-            <div class="p-4 bg-emerald-50 rounded-xl border border-emerald-200"><span class="text-emerald-600">भरलेली फी</span><p id="feePaid" class="text-2xl font-bold text-emerald-700 mt-1">₹15,000</p></div>
-            <div class="p-4 bg-rose-50 rounded-xl border border-rose-200"><span class="text-rose-600">बाकी फी</span><p id="feeRem" class="text-2xl font-bold text-rose-700 mt-1">₹10,000</p></div>
+          <p class="text-xs text-slate-600">Secure subscription checkout. Access is extended only after the payment is verified by the School Axis server.</p>
+          <div id="schoolPlanButtons" class="hidden flex flex-wrap gap-2">
+            <button onclick="startSubscriptionPayment('school_monthly')" class="bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2.5 rounded-xl text-xs font-semibold">Renew School – Monthly</button>
+            <button onclick="startSubscriptionPayment('school_yearly')" class="bg-indigo-700 hover:bg-indigo-800 text-white px-5 py-2.5 rounded-xl text-xs font-semibold">Renew School – Yearly</button>
           </div>
-          <p class="text-xs text-slate-500">Linked Razorpay Key: <code id="rzpKeyDisplay" class="font-bold text-slate-800"></code></p>
-          <button onclick="payFeeDemo()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2.5 rounded-xl text-xs font-semibold">
-            Razorpay Payment Demo (no real payment)
-          </button>
+          <div id="studentPlanButtons" class="hidden flex flex-wrap gap-2">
+            <button onclick="startSubscriptionPayment('student_monthly')" class="bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2.5 rounded-xl text-xs font-semibold">Renew Student – Monthly</button>
+            <button onclick="startSubscriptionPayment('student_yearly')" class="bg-indigo-700 hover:bg-indigo-800 text-white px-5 py-2.5 rounded-xl text-xs font-semibold">Renew Student – Yearly</button>
+          </div>
+          <p class="text-xs text-slate-500">A payment receipt is recorded only after server-side signature and captured-status verification.</p>
         </div>
+      </section>
+
+      <section id="tab-modules" class="tab-section hidden">
+        <div class="card p-5 space-y-4">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div><h2 class="text-lg font-bold">School Axis ERP Modules</h2><p class="text-xs text-slate-600 mt-1">Admission, finance, academics, transport, HR, library, communication and school website tools in one place.</p></div>
+            <span class="rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold px-3 py-1">Role-based access</span>
+          </div>
+          <div id="erpModuleCards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+          <div id="erpModuleWorkspace" class="hidden border-t pt-4 space-y-4">
+            <div class="flex flex-wrap justify-between items-center gap-2">
+              <div><button type="button" id="erpBackBtn" class="text-xs text-indigo-700 font-semibold">← All modules</button><h3 id="erpModuleTitle" class="text-lg font-bold mt-2"></h3><p id="erpModuleDescription" class="text-xs text-slate-500 mt-1"></p></div>
+              <button type="button" id="erpReloadBtn" class="bg-slate-100 text-slate-700 text-xs font-semibold px-3 py-2 rounded-lg">Refresh records</button>
+            </div>
+            <div id="erpModuleNotice" class="hidden text-xs p-3 rounded-lg border" role="status"></div>
+            <div id="erpSpecialActions" class="hidden p-4 rounded-xl border bg-amber-50 space-y-2"></div>
+            <form id="erpRecordForm" class="hidden bg-slate-50 border rounded-xl p-4 space-y-3">
+              <input type="hidden" id="erpEditingId" />
+              <h4 id="erpFormTitle" class="font-bold text-sm">Add record</h4>
+              <div id="erpDynamicFields" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+              <div class="flex flex-wrap gap-2"><button type="submit" id="erpSaveBtn" class="bg-indigo-600 text-white px-5 py-2 rounded-lg text-xs font-semibold">Save record</button><button type="button" id="erpClearBtn" class="bg-white border px-4 py-2 rounded-lg text-xs font-semibold">Clear</button></div>
+            </form>
+            <div class="space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2"><h4 class="font-bold text-sm">Records</h4><input id="erpSearch" class="max-w-xs" type="search" placeholder="Search records..." /></div>
+              <div id="erpRecordsList" class="space-y-2"><p class="text-xs text-slate-500">Select a module to view records.</p></div>
+            </div>
+          </div>
+        </div>
+        <section id="principalTeacherManagement" class="hidden card p-5 mt-4 space-y-3">
+          <div><h3 class="font-bold">Manage Teacher Accounts</h3><p class="text-xs text-slate-500">Principal can add, deactivate or reactivate teacher accounts. Teachers sign in with verified mobile OTP; passwords are never visible or stored.</p></div>
+          <form id="principalTeacherForm" class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <input id="principalTeacherName" placeholder="Teacher full name" required />
+            <input id="principalTeacherLogin" placeholder="Employee / Login ID" required />
+            <input id="principalTeacherPhone" type="tel" inputmode="tel" placeholder="Registered mobile number" required />
+            <button type="submit" class="sm:col-span-3 bg-emerald-600 text-white px-4 py-2 rounded-lg text-xs font-semibold">Add Teacher</button>
+          </form>
+          <p id="principalTeacherMessage" class="text-xs" aria-live="polite"></p>
+          <div id="principalTeacherList" class="space-y-2 text-xs"></div>
+        </section>
       </section>
 
       <section id="tab-gps" class="tab-section hidden">
         <div class="card p-5 space-y-3">
           <h2 class="text-base font-bold">Bus GPS</h2>
           <div id="gpsAlertBox" class="hidden p-3.5 bg-amber-100 border border-amber-400 text-amber-900 rounded-xl text-xs font-bold">
-            अलर्ट! स्कूल बस तुमच्या स्टॉपपासून ८० मीटर (१०० मीटरच्या आत) आली आहे!
+            Demo alert: the bus is within the simulated stop radius.
           </div>
           <p class="text-xs text-amber-700 font-semibold">Demo simulation only — live GPS tracking is not connected.</p>
           <p class="text-xs text-slate-600">Demo bus distance: <strong id="busDistance">450</strong> मीटर</p>
@@ -196,7 +229,7 @@
           <h2 class="text-base font-bold">Settings</h2>
           <p class="text-xs text-slate-600">Choose the language used for the School Axis interface. Your selection is saved on this device.</p>
           <div data-language-picker class="max-w-md" data-compact="false"></div>
-          <p class="text-xs text-slate-500">२२ अनुसूचित भारतीय भाषांमधून निवड करा. विद्यार्थी/शिक्षकांनी लिहिलेला डेटा मूळ भाषेतच राहतो.</p>
+          <p class="text-xs text-slate-500">Choose from 22 scheduled Indian languages. User-entered records remain in their original language.</p>
         </div>
       </section>
 
@@ -210,19 +243,12 @@
     }
 
     const DB_KEY = "smartschool_erp_db_v3";
-    let currentUser = null, currentSchool = null, visibleMCQs = [];
+    let currentUser = null, currentSchool = null, currentAccount = null, visibleMCQs = [];
 
     function createDefaultDB() {
       return {
-        schools: [{ id: "SCH001", name: "आदर्श विद्यामंदिर, पुणे", principal: "डॉ. सुनील कुलकर्णी", principalId: "PRIN01", principalPass: "1234", phone: "9822001122", email: "adarsh@school.edu.in", address: "हडपसर, पुणे", razorpayId: "rzp_test_Adarsh123", divisions: ["5th-A", "6th-A", "10th-A"], expiry: "2027-12-31", status: "Active" }],
-        teachers: [{ schoolId: "SCH001", id: "TCH01", pass: "1234", name: "प्रा. स्नेहा देशमुख", subject: "गणित", classDiv: "10th-A" }],
-        students: [{ schoolId: "SCH001", id: "STD01", pass: "1234", name: "आरव पाटील", classDiv: "10th-A", feeTotal: 25000, feePaid: 15000 }],
-        attendance: [],
-        mcqs: [{ schoolId: "SCH001", classDiv: "10th-A", q: "भारताची राजधानी कोणती?", A: "मुंबई", B: "नवी दिल्ली", C: "पुणे", D: "नागपूर", correct: "B" }],
-        notices: [{ schoolId: "SCH001", title: "वार्षिक स्नेहसंमेलन", target: "All", body: "येत्या शनिवारी सकाळी ९ वाजता सर्व विद्यार्थ्यांनी गणवेशात उपस्थित राहावे.", date: "2026-12-30" }],
-        leaves: [], videos: [],
-        chats: [{ schoolId: "SCH001", classDiv: "10th-A", sender: "प्रा. स्नेहा देशमुख", role: "Teacher", text: "उद्या सकाळी ९ वाजता गणिताची टेस्ट आहे.", time: "10:30 AM" }],
-        chatSettings: { "10th-A": "ALL" }
+        schools: [], teachers: [], students: [], attendance: [], mcqs: [], notices: [],
+        leaves: [], videos: [], chats: [], chatSettings: {}
       };
     }
     function normalizeDB(db) {
@@ -232,6 +258,8 @@
         if (!Array.isArray(db[key])) db[key] = defaults[key];
       }
       if (!db.chatSettings || typeof db.chatSettings !== "object") db.chatSettings = defaults.chatSettings;
+      (db.schools || []).forEach(item => { delete item.principalPass; });
+      for (const key of ["teachers", "students"]) (db[key] || []).forEach(item => { delete item.pass; delete item.password; });
       return db;
     }
     function getDB() {
@@ -259,58 +287,47 @@
     function escapeHTML(value) {
       return String(value ?? "").replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
     }
-    document.getElementById("roleSelect").addEventListener("change", (e) => {
-      document.getElementById("userIdLabel").textContent = e.target.value + " ID *";
-    });
+    function updateSubscriptionPanel(account) {
+      const role = account.role;
+      const subscription = account.subscription || {};
+      const expiry = role === "student"
+        ? (Number(subscription.expiryAt) || 0)
+        : (Number(subscription.expiryAt) || Number(account.school?.subscriptionExpiryAt) || 0);
+      const active = expiry > Date.now();
+      const label = expiry ? new Date(expiry).toLocaleDateString("en-IN") : "Not set";
+      const banner = document.getElementById("subscriptionBanner");
+      banner.textContent = active ? `Subscription active until ${label}.` : `Subscription is expired or not active (expiry: ${label}). Renew to extend access.`;
+      banner.className = "p-3 rounded-xl border text-sm " + (active ? "bg-emerald-50 border-emerald-200 text-emerald-800" : "bg-amber-50 border-amber-200 text-amber-800");
+      document.getElementById("schoolPlanButtons").classList.toggle("hidden", role !== "principal");
+      document.getElementById("studentPlanButtons").classList.toggle("hidden", role !== "student");
+    }
 
-    document.getElementById("portalLoginForm").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const db = getDB();
-      const role = document.getElementById("roleSelect").value;
-      const schId = document.getElementById("loginSchoolId").value.trim().toUpperCase();
-      const uId = document.getElementById("loginUserId").value.trim().toUpperCase();
-      const pass = document.getElementById("loginPass").value.trim();
-      const sch = db.schools.find(s => s.id === schId);
-      if (!sch) return alert("ही School ID सापडली नाही!");
-      if (sch.status !== "Active") return alert("या शाळेचे सबस्क्रिप्शन Paused/बंद आहे. Super Admin शी संपर्क साधा.");
-
-      let user = null;
-      if (role === "Principal" && String(sch.principalId || "").toUpperCase() === uId && sch.principalPass === pass) user = { role, name: sch.principal, id: uId };
-      else if (role === "Teacher") {
-        const t = (db.teachers || []).find(x => x.schoolId === schId && String(x.id || "").toUpperCase() === uId && x.pass === pass);
-        if (t) user = { role, name: t.name, id: t.id };
-      } else if (role === "Student") {
-        const st = (db.students || []).find(x => x.schoolId === schId && String(x.id || "").toUpperCase() === uId && x.pass === pass);
-        if (st) user = { role, name: st.name, id: st.id };
-      }
-      if (!user) return alert("चुकीचा ID किंवा Password!");
-
-      currentSchool = sch;
-      currentUser = user;
+    window.completePortalLogin = function(account, refreshed = false) {
+      currentAccount = account;
+      window.SchoolAxisAccount = account;
+      window.dispatchEvent(new CustomEvent("schoolaxis:account", { detail: account }));
+      currentSchool = account.school || { id: account.schoolId, name: "School Axis School", status: "Active" };
+      currentUser = { role: ({principal:"Principal",teacher:"Teacher",student:"Student",parent:"Parent / Guardian",accountant:"Accountant",clerk:"Clerk",librarian:"Librarian",driver:"Driver"})[account.role] || account.role, name: account.name || "User", id: account.loginId || account.uid };
       document.getElementById("loginScreen").classList.add("hidden");
       document.getElementById("portalApp").classList.remove("hidden");
-      document.getElementById("headerSchoolName").textContent = sch.name + " (" + sch.id + ")";
-      document.getElementById("headerUserInfo").textContent = `${user.name} | ${user.role}`;
-      document.getElementById("roleBadge").textContent = user.role;
-      document.getElementById("rzpKeyDisplay").textContent = sch.razorpayId;
-
-      const isStaff = role === "Teacher" || role === "Principal";
+      document.getElementById("headerSchoolName").textContent = `${currentSchool.name} (${currentSchool.id})`;
+      document.getElementById("headerUserInfo").textContent = `${currentUser.name} | ${currentUser.role}`;
+      document.getElementById("roleBadge").textContent = currentUser.role;
+      const isStaff = currentUser.role === "Teacher" || currentUser.role === "Principal";
       document.getElementById("mcqTeacherBox").classList.toggle("hidden", !isStaff);
       document.getElementById("noticePostBox").classList.toggle("hidden", !isStaff);
       document.getElementById("chatModeSelect").classList.toggle("hidden", !isStaff);
+      updateSubscriptionPanel(account);
+      renderAttendance(); renderMCQs(); renderNotices(); renderChat();
+    };
 
-      renderAttendance();
-      renderMCQs();
-      renderNotices();
-      renderChat();
-    });
-
-    function logoutPortal() {
-      currentUser = null;
-      currentSchool = null;
+    async function logoutPortal() {
+      try { await window.portalSignOut?.(); } catch (error) { console.warn(error); }
+      currentAccount = null; currentUser = null; currentSchool = null;
       document.getElementById("portalApp").classList.add("hidden");
       document.getElementById("loginScreen").classList.remove("hidden");
-      document.getElementById("loginPass").value = "";
+      document.getElementById("verifyOtp").value = "";
+      document.getElementById("otpSection").classList.add("hidden");
     }
     function showTab(name) {
       document.querySelectorAll(".tab-section").forEach(s => s.classList.add("hidden"));
@@ -419,9 +436,6 @@
       renderChat();
     }
 
-    function payFeeDemo() {
-      alert("ही फक्त Demo स्क्रीन आहे. कोणतेही Razorpay पेमेंट झालेले नाही आणि फी रेकॉर्ड बदललेला नाही.");
-    }
     function simulateBus(dist) {
       document.getElementById("busDistance").textContent = dist;
       document.getElementById("gpsAlertBox").classList.toggle("hidden", dist > 100);

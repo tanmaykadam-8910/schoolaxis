@@ -1,9 +1,14 @@
-const CACHE_NAME = "schoolaxis-pwa-v4";
+const CACHE_NAME = "schoolaxis-pwa-v10";
 const APP_SHELL = [
   "./index.html",
   "./super-admin.html",
   "./manifest.json",
   "./firebase-init.js",
+  "./portal-auth.js",
+  "./super-admin-client.js",
+  "./erp-modules.js",
+  "./website.html",
+  "./website.js",
   "./language.js",
   "./school-axis-logo.webp",
   "./icon-192.webp",
@@ -30,6 +35,8 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
+  const requestUrl = new URL(event.request.url);
+  if (requestUrl.hostname.endsWith('googleapis.com') || requestUrl.hostname.endsWith('firebaseio.com') || requestUrl.hostname.endsWith('firebaseapp.com') || requestUrl.hostname.endsWith('cloudfunctions.net')) return;
   event.respondWith(
     fetch(event.request)
       .then((response) => {

@@ -4,6 +4,7 @@
   'use strict';
 
   const LANGUAGES = [
+    { code: 'en', name: 'English' },
     { code: 'as', name: 'অসমীয়া' },
     { code: 'bn', name: 'বাংলা' },
     { code: 'brx', name: 'बड़ो' },
@@ -101,11 +102,11 @@
 
   const originalText = new WeakMap();
   const originalAttrs = new WeakMap();
-  const STORE_KEY = 'smartschool_language_v1';
-  let current = 'mr';
+  const STORE_KEY = 'schoolaxis_language_v2';
+  let current = 'en';
 
   function safeGet() {
-    try { return localStorage.getItem(STORE_KEY) || 'mr'; } catch (_) { return 'mr'; }
+    try { return localStorage.getItem(STORE_KEY) || 'en'; } catch (_) { return 'en'; }
   }
   function safeSet(value) {
     try { localStorage.setItem(STORE_KEY, value); } catch (_) { /* storage may be blocked */ }
@@ -154,7 +155,7 @@
     document.querySelectorAll('[data-language-select]').forEach(select => { select.value = current; });
   }
   function applyLanguage(code) {
-    current = LANGUAGES.some(x => x.code === code) ? code : 'mr';
+    current = LANGUAGES.some(x => x.code === code) ? code : 'en';
     document.documentElement.lang = current;
     const lang = LANGUAGES.find(x => x.code === current);
     document.documentElement.dir = lang?.dir || 'ltr';

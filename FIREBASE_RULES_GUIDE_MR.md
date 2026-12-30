@@ -1,49 +1,46 @@
 # Firebase Security Rules — School Axis
 
-या प्रकल्पात Firebase Realtime Database आणि Cloud Storage साठी सुरक्षा नियम समाविष्ट आहेत.
+या प्रकल्पात Firebase Authentication (Phone OTP), Realtime Database, Cloud Storage आणि Cloud Functions वापरले आहेत. सर्व sensitive module data browser मधून थेट वाचता/बदलता येत नाही; संबंधित callable Cloud Functions role व school ID तपासतात.
 
-## या ZIP मध्ये
-- `database.rules.json` — Realtime Database साठी role-based नियम.
-- `storage.rules` — Cloud Storage साठी school-folder access नियम.
-- `firebase.json` — Firebase CLI ला दोन्ही rules files कुठे आहेत ते सांगते.
-- `.firebaserc` — default Firebase project alias: `schoolaxis8910`.
+## Login आणि roles
+- School roles: `principal`, `teacher`, `student`, `parent`, `accountant`, `clerk`, `librarian`, `driver`.
+- Super Admin claim: `role=super_admin`.
+- शाळेच्या users साठी claims मध्ये `role` आणि `schoolId` Cloud Functions / Admin SDK मधून दिले जातात. Browser मधून स्वतःची role बदलता येत नाही.
+- सर्व login registered mobile OTP ने होतात. Password database मध्ये नसतो; त्यामुळे Super Admin सहित कोणालाही जुना password पाहता येत नाही.
 
-## अतिशय महत्त्वाचे
-या सध्याच्या School Axis demo portal मध्ये login/data अजून browser `localStorage` वर चालतो. त्यामुळे Firebase rules फाईल ZIP मध्ये असणे म्हणजे Firebase Authentication, cloud sync किंवा server-side role setup आधीपासून चालू आहे असा अर्थ नाही. Rules वापरण्यापूर्वी Firebase Authentication लागू करा आणि trusted server/Admin SDK मधून प्रत्येक वापरकर्त्याला `schoolId` व `role` custom claims द्या. वापरकर्त्याला स्वतःचे role claims बदलू देऊ नका.
-
-Realtime Database data path चा अपेक्षित नमुना:
-
+## मुख्य Realtime Database paths
 ```text
 schools/{schoolId}/
-  profile/
-  users/{firebaseAuthUid}/
-  students/{firebaseAuthUid}/
-  teachers/{firebaseAuthUid}/
-  attendance/{recordId}/   # studentUid field आवश्यक
-  notices/{noticeId}/
-  fees/{firebaseAuthUid}/
-  rules/
-  chats/{classId}/{messageId}/
+  profile/                         # school profile + subscription expiry
+  users/{firebaseAuthUid}/         # role, name, loginId, active, linkedStudentUid
+  students/{firebaseAuthUid}/      # student profile / individual subscription
+  modules/{collection}/{recordId}/# ERP records; Cloud Functions only
+  auditLog/{auditId}/             # audit events; Cloud Functions only
+systemConfig/payment/             # Razorpay Key ID, plans, dealer contact; Functions only
+paymentOrders/{razorpayOrderId}/  # payment order state; Functions only
+publicRateLimits/{hash}/          # public enquiry rate limit; Functions only
 ```
 
-Role claim values lowercase असाव्यात: `super_admin`, `principal`, `teacher`, `student`. `schoolId` claim हा त्या वापरकर्त्याचा वैध school ID असावा. Storage path `schools/{schoolId}/...` असा ठेवा.
+`modules` मधील collection list: admissionInquiries, admissions, studentProfiles, certificates, feeStructures, feeInvoices, feePayments, expenses, attendance, examSchedules, hallTickets, examMarks, reportCards, timetables, homework, quizzes, notices, parentMessages, busRoutes, busLocations, staff, payroll, leaveRequests, libraryBooks, libraryLoans, inventoryItems, visitors, websitePages, galleryItems, jobOpenings आणि schoolRules.
 
-## Deploy करण्यापूर्वी
-1. Firebase Console मध्ये योग्य project (`schoolaxis8910`) उघडा.
-2. Authentication provider आणि trusted custom-claims workflow सेट करा.
-3. `database.rules.json` मधील अपेक्षित data paths तुमच्या प्रत्यक्ष database schema शी जुळतात याची खात्री करा.
-4. Firebase Local Emulator Suite / Rules Playground मध्ये allow व deny दोन्ही प्रकारचे tests करा.
-5. नंतर project folder मधून deploy करा:
+## Storage paths
+- `schools/{schoolId}/admissions/{uid}/...` — uploader, Principal किंवा Clerk यांना role नुसार access.
+- `schools/{schoolId}/teaching/...` — school members read; Principal/Teacher write.
+- `schools/{schoolId}/website/...` — public read; Principal/Teacher/Clerk write.
+- `schools/{schoolId}/hr/...` — Principal/Accountant only.
+- Image/PDF uploads 10 MB मर्यादेत. नियमाबाहेरील files reject होतील.
 
+## Deploy आधी
+1. Firebase Console → Authentication → Phone provider enable करा आणि authorized domains जोडा.
+2. Realtime Database आणि Cloud Storage तयार असल्याची खात्री करा.
+3. `functions/set-super-admin.js` वापरून Owner चा Super Admin claim सुरक्षितपणे provision करा.
+4. Razorpay keys Firebase Functions secrets मध्ये ठेवा; guide `PAYMENTS_AND_SUPER_ADMIN_SETUP_MR.md` पहा.
+5. Firebase Emulator / Rules Playground मध्ये प्रत्येक role साठी allow/deny tests करा.
+6. Deploy:
 ```bash
 firebase login
 firebase use schoolaxis8910
-firebase deploy --only database,storage
+firebase deploy --only functions,hosting,database,storage
 ```
 
-**सूचना:** CLI मधून rules deploy केल्यास Firebase Console मधील आधीचे rules बदलले जातात. तपासणी न करता production project वर deploy करू नका.
-
-अधिकृत संदर्भ:
-- https://firebase.google.com/docs/rules/manage-deploy
-- https://firebase.google.com/docs/database/security
-- https://firebase.google.com/support/guides/security-checklist
+**सूचना:** RTDB rules deploy केल्यानंतर browser ला `modules` path थेट read/write करता येणार नाही. Portal मधील ERP modules callable Functions वापरतात. जुने Attendance/MCQ/Notices/Chat demo tabs अजून स्थानिक browser storage वापरतात; ते server-side ERP modules चा पर्याय नाहीत. Live production data आधी सर्व role tests व backup/restore test करा.
