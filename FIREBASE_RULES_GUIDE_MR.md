@@ -44,3 +44,9 @@ firebase deploy --only functions,hosting,database,storage
 ```
 
 **सूचना:** RTDB rules deploy केल्यानंतर browser ला `modules` path थेट read/write करता येणार नाही. Portal मधील ERP modules callable Functions वापरतात. जुने Attendance/MCQ/Notices/Chat demo tabs अजून स्थानिक browser storage वापरतात; ते server-side ERP modules चा पर्याय नाहीत. Live production data आधी सर्व role tests व backup/restore test करा.
+
+## नवीन ID Card फोटो Storage Path
+`storage.rules` मध्ये `schools/{schoolId}/student-profile-photos/{studentRecordId}/{fileName}` साठी authenticated same-school staff image upload rule आहे. Backend `saveStudentProfileSixMonthUpdate` teacher class assignment, विद्यार्थी record, फोटोचा अपेक्षित path आणि Storage object अस्तित्व तपासल्यावरच profile history update करतो. Storage Rules आणि Functions पुन्हा deploy करा.
+
+## QR Token व Store डेटा
+ID card tokens आणि Store inventory/orders Realtime Database मध्ये Admin SDK द्वारे लिहिले जातात. Client-side direct read/write नाही; त्यामुळे database rules मध्ये default deny ठेवा. नवीन ID token index साठी `idCardTokens/.indexOn = ["studentRecordId"]` समाविष्ट आहे. Functions deployment नंतरच हे workflows चालतील.

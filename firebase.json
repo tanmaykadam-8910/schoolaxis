@@ -29,7 +29,8 @@
       "QA_REPORT.txt",
       "FEATURES_STATUS_MR.md",
       "migrate-school-logins.cmd",
-      "migrate-login-ids.js"
+      "migrate-login-ids.js",
+      "migrate-parent-email-links.cmd"
     ],
     "headers": [
       {

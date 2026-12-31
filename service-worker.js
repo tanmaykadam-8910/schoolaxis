@@ -1,7 +1,8 @@
-const CACHE_NAME = "schoolaxis-pwa-v17";
+const CACHE_NAME = "schoolaxis-pwa-v19";
 const APP_SHELL = [
   "./index.html",
   "./advanced-services.js",
+  "./student-services.js",
   "./firebase-messaging-sw.js",
   "./admission.html",
   "./integrations-admin.html",

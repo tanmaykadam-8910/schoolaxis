@@ -48,3 +48,30 @@
 - Backup: daily backup code समाविष्ट आहे; deploy आणि restore exercise न केल्यास backup उपलब्ध आहे असे मानू नये.
 
 **Production वापरापूर्वी** Test school / fake records सह Firebase Emulator, rules, permissions, payment test mode, webhook retries, consent opt-out, backup restore आणि device failure scenarios तपासा. वास्तविक विद्यार्थ्यांचा डेटा वापरण्यापूर्वी school privacy/legal review करा व आवश्यक तेवढाच वैयक्तिक डेटा ठेवा.
+
+
+## Family Email Login (नवीन)
+- Parent email + password login आणि email verification.
+- एका verified email ला अनेक विद्यार्थी profiles जोडता येतात; भावंडे वेगवेगळ्या class/school मध्ये असू शकतात.
+- Parent profile निवडल्यावर scoped Parent session तयार होतो; Switch Child उपलब्ध.
+- Keep me signed in साठी Firebase local/session persistence. Reinstall नंतर पुन्हा login करून links restore होतात.
+- Parent Email index server-side SHA-256 email key ने तयार होतो; existing profiles साठी migration command दिली आहे.
+- Live वापरासाठी Firebase Console मध्ये Email/Password provider Enable करणे आणि Functions deploy करणे आवश्यक.
+
+## Student ID Card, QR Profile Scan, Six-Month Updates आणि School Store (नवीन)
+- Student ID Card: प्रत्येक विद्यार्थ्यासाठी random opaque QR token; QR reissue वर जुना QR revoke. Staff authenticated portal मध्ये QR scan करून profile lookup करू शकतो. QR मध्ये PII encode केलेले नाही.
+- ID card हरवल्यास Principal/Clerk/assigned Class Teacher नाव आणि class/division वापरून शोधून card पुन्हा issue करू शकतो.
+- Teacher account मध्ये `Class Teacher for` (उदा. `5-A, 6-B`) assignment; teacher फक्त assigned classes साठी profile/QR workflows वापरू शकतो.
+- दर सहा calendar महिन्यांनी Principal/assigned Class Teacher विद्यार्थ्यांचे height, weight व नवीन photo update करतो. Server due-date व history नोंदवतो; फोटो 5 MB पेक्षा कमी image असावा.
+- Height/weight QR-scan response मध्ये फक्त Principal व assigned Class Teacher साठी उपलब्ध; Clerk ला measurements मिळत नाहीत.
+- School Store: books, textbooks, notebooks, uniform, stationery, lab/other items; catalogue availability, price आणि stock count.
+- Student/Teacher order-for-pickup; server transaction stock atomically decrement करतो. Store closed/offline, device offline किंवा stock कमी असल्यास server order reject करतो व order entry/stock decrement होत नाही. Store staff pickup confirm करतो.
+- Store default CLOSED असतो. Principal/Clerk/Librarian ने Open Store करणे आणि stock भरून catalogue सुरू करणे आवश्यक.
+- QR camera scan साठी HTTPS + camera permission + आधुनिक Chrome/Edge QR BarcodeDetector support; unsupported browser मध्ये Name + Class search वापरता येतो.
+- Firebase deploy नंतरच live data, QR tokens आणि store orders काम करतील. Emulator/production payment किंवा hardware tests केलेले नाहीत.
+
+## सुरक्षितता टीप
+- ID Card QR मध्ये student details नसतात; random token असतो. QR scan करण्यासाठी authenticated staff session व same-school/class authorization आवश्यक आहे.
+- Height/weight/photo हे profile update data फक्त Principal/assigned Class Teacher workflow मध्ये वापरले जाते. Clerk QR lookup ला height/weight मिळत नाही. Student/Parent general profile response मधून physical measurements/photo path वगळले आहेत.
+- Student profile photos साठी Storage read principal/teacher/clerk same-school staff पर्यंत मर्यादित आहे.
+- Store orders फक्त Student/Teacher accounts करू शकतात. Server stock transaction व Store OPEN status दोन्ही तपासतो. CLOSED/OFFLINE असताना order record आणि stock decrement होत नाही.

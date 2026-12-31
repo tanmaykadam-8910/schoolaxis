@@ -13,11 +13,13 @@
   <script type="module" src="./portal-auth.js"></script>
   <script type="module" src="./erp-modules.js"></script>
   <script type="module" src="./advanced-services.js"></script>
+  <script type="module" src="./student-services.js"></script>
   <script src="./language.js" defer></script>
   <style>
     body { font-family: system-ui, -apple-system, sans-serif; background: #f1f5f9; color: #0f172a; }
     .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; }
     input, select, textarea { border: 1px solid #cbd5e1; border-radius: 10px; padding: 9px 12px; width: 100%; font-size: 13px; }
+    input[type="checkbox"] { width: auto; accent-color: #4338ca; }
   </style>
 </head>
 <body class="min-h-screen">
@@ -31,9 +33,25 @@
         <p class="text-teal-700 text-xs font-bold tracking-[0.22em] mt-1">GO DIGITAL</p>
         <p class="text-slate-500 text-xs mt-1">Principal • Teacher • Student • Parent • Staff Login</p>
       </div>
+      <div id="authOptions">
       <div data-language-picker class="mb-4 p-3 rounded-xl bg-slate-50 border" data-compact="false"></div>
 
       <div class="space-y-3.5">
+        <section class="rounded-xl border border-indigo-200 bg-indigo-50/60 p-3 space-y-2">
+          <h2 class="text-sm font-bold text-slate-800">Parent / Family Login</h2>
+          <p class="text-[11px] leading-5 text-slate-600">Use one verified parent email to see every child linked by the school, including siblings in different classes or schools.</p>
+          <label class="text-xs font-semibold text-slate-600 block">Parent / Guardian name (for new accounts)</label>
+          <input type="text" id="familyParentName" autocomplete="name" placeholder="Your full name" />
+          <label class="text-xs font-semibold text-slate-600 block">Email address</label>
+          <input type="email" id="familyEmail" autocomplete="email" placeholder="parent@example.com" />
+          <label class="text-xs font-semibold text-slate-600 block">Password</label>
+          <input type="password" id="familyPassword" autocomplete="current-password" placeholder="Enter your School Axis password" />
+          <label class="flex items-center gap-2 text-xs text-slate-700"><input id="rememberMe" type="checkbox" checked class="w-auto" /> Keep me signed in on this device</label>
+          <button type="button" id="familyEmailLoginBtn" class="w-full bg-indigo-700 hover:bg-indigo-800 text-white font-semibold py-2.5 rounded-xl">Login with Email</button>
+          <button type="button" id="familyEmailRegisterBtn" class="w-full border border-indigo-300 bg-white text-indigo-800 font-semibold py-2 rounded-xl text-xs">Create Parent Account</button>
+          <button type="button" id="familyForgotPasswordBtn" class="w-full text-xs font-semibold text-indigo-700 underline">Forgot password? Send reset email</button>
+          <p class="text-[10px] text-slate-500">The school must enter this same address in the Parent Email field for each child.</p>
+        </section>
         <section class="rounded-xl border border-slate-200 p-3 space-y-2">
           <h2 class="text-sm font-bold text-slate-800">Login with Username & Password</h2>
           <label class="text-xs font-semibold text-slate-600 block">Username / Login ID</label>
@@ -65,8 +83,25 @@
         <p id="authMessage" class="text-xs text-slate-500" aria-live="polite"></p>
       </div>
       <a id="dealerContact" class="hidden block mt-4 text-center text-xs font-semibold text-indigo-700 underline" href="#">Contact Dealer</a>
+      </div>
 
-      <p class="mt-4 text-center text-xs text-slate-500">Use your school-provided Login ID and password, or sign in with your registered mobile OTP.</p>
+      <section id="emailVerifySection" class="hidden mt-4 rounded-xl border border-amber-300 bg-amber-50 p-4 space-y-3">
+        <h2 class="font-bold text-sm text-slate-900">Verify your parent email</h2>
+        <p id="emailVerifyMessage" class="text-xs text-slate-700 leading-5">A verification link has been sent to your email. Verify it, then return here.</p>
+        <button id="checkEmailVerifiedBtn" type="button" class="w-full bg-emerald-600 text-white font-semibold py-2.5 rounded-xl">I have verified my email</button>
+        <button id="resendEmailVerificationBtn" type="button" class="w-full border border-amber-400 bg-white text-amber-900 font-semibold py-2 rounded-xl text-xs">Resend verification email</button>
+        <button id="emailVerifyBackBtn" type="button" class="w-full text-xs text-slate-600 underline">Back to Login</button>
+      </section>
+
+      <section id="familyPickerScreen" class="hidden mt-4 rounded-xl border border-indigo-200 bg-white p-4 space-y-3">
+        <div><h2 class="font-bold text-base text-slate-900">Your Connected Students</h2><p id="familyAccountEmail" class="text-xs text-slate-500 mt-1"></p></div>
+        <p id="familyPickerMessage" class="text-xs text-slate-600" aria-live="polite">Loading connected profiles…</p>
+        <div id="familyProfilesList" class="space-y-2"></div>
+        <p class="text-[11px] text-slate-500">If a brother or sister is missing, ask the school office to add the same verified email to that student's Parent Email field.</p>
+        <button id="familyPickerSignOutBtn" type="button" class="w-full border border-slate-300 text-slate-700 font-semibold py-2 rounded-xl text-xs">Sign out</button>
+      </section>
+
+      <p class="mt-4 text-center text-xs text-slate-500">Stay signed in works on this device while browser/app data remains. After uninstalling or clearing app data, sign in again with the same email to restore your linked students.</p>
     </div>
   </div>
 
@@ -82,6 +117,7 @@
         </div>
       </div>
       <div data-language-picker class="min-w-28" data-compact="true"></div>
+      <button id="switchChildBtn" type="button" onclick="window.switchFamilyChild && window.switchFamilyChild()" class="hidden bg-teal-500/20 hover:bg-teal-500/30 border border-teal-300/30 px-3 py-1.5 rounded-xl text-xs font-semibold">Switch Child</button>
       <button onclick="logoutPortal()" class="bg-white/15 hover:bg-white/25 px-3.5 py-1.5 rounded-xl text-xs font-semibold">
         Logout
       </button>
@@ -97,6 +133,8 @@
       <button onclick="showTab('modules')" class="px-3 py-2 rounded-xl hover:bg-slate-100">ERP Modules</button>
       <button onclick="showTab('gps')" class="px-3 py-2 rounded-xl hover:bg-slate-100">Bus GPS</button>
       <button onclick="showTab('advanced')" class="px-3 py-2 rounded-xl hover:bg-slate-100">Advanced Services</button>
+      <button id="studentIdCardsNav" onclick="showTab('idcards')" class="hidden px-3 py-2 rounded-xl hover:bg-slate-100">Student ID & Profile</button>
+      <button id="schoolStoreNav" onclick="showTab('store')" class="hidden px-3 py-2 rounded-xl hover:bg-slate-100">School Store</button>
       <button onclick="showTab('settings')" class="px-3 py-2 rounded-xl hover:bg-slate-100">Settings</button>
     </nav>
 
@@ -216,16 +254,59 @@
           </div>
         </div>
         <section id="principalTeacherManagement" class="hidden card p-5 mt-4 space-y-3">
-          <div><h3 class="font-bold">Manage Teacher Accounts</h3><p class="text-xs text-slate-500">Principal can add, deactivate or reactivate teacher accounts. Teachers sign in with verified mobile OTP; passwords are never visible or stored.</p></div>
-          <form id="principalTeacherForm" class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <div><h3 class="font-bold">Manage Teacher Accounts</h3><p class="text-xs text-slate-500">Principal can add, deactivate or reactivate teacher accounts and assign class/divisions (comma-separated, e.g. 5-A, 6-B). Assigned Class Teachers can complete six-month student profile updates.</p></div>
+          <form id="principalTeacherForm" class="grid grid-cols-1 sm:grid-cols-4 gap-2">
             <input id="principalTeacherName" placeholder="Teacher full name" required />
             <input id="principalTeacherLogin" placeholder="Employee / Login ID" required />
             <input id="principalTeacherPhone" type="tel" inputmode="tel" placeholder="Registered mobile number" required />
-            <button type="submit" class="sm:col-span-3 bg-emerald-600 text-white px-4 py-2 rounded-lg text-xs font-semibold">Add Teacher</button>
+            <input id="principalTeacherClasses" placeholder="Class Teacher for (e.g. 5-A, 6-B)" />
+            <button type="submit" class="sm:col-span-4 bg-emerald-600 text-white px-4 py-2 rounded-lg text-xs font-semibold">Add Teacher</button>
           </form>
           <p id="principalTeacherMessage" class="text-xs" aria-live="polite"></p>
           <div id="principalTeacherList" class="space-y-2 text-xs"></div>
         </section>
+      </section>
+
+      <section id="tab-idcards" class="tab-section hidden space-y-4">
+        <div class="card p-5 space-y-3">
+          <div><h2 class="text-lg font-bold">Student ID Cards & QR Scanner</h2><p class="text-xs text-slate-600">Each student receives an individual, revocable QR code. Scanning inside an authorised staff login opens the student profile; the QR itself contains no personal information.</p></div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <input id="idSearchName" placeholder="Search student by name" />
+            <input id="idSearchClass" placeholder="Class / Division (e.g. 5-A)" />
+          </div>
+          <div class="flex flex-wrap gap-2"><button id="idSearchBtn" class="bg-indigo-600 text-white px-4 py-2 rounded-lg text-xs font-semibold">Search by Name / Class</button><button id="idScanBtn" class="bg-slate-800 text-white px-4 py-2 rounded-lg text-xs font-semibold">Scan Student QR</button></div>
+          <p id="idCardMessage" class="text-xs text-slate-600" aria-live="polite"></p>
+          <div id="idSearchResults" class="space-y-2"></div>
+          <div id="idScanResult" class="hidden rounded-xl border bg-indigo-50 p-3 text-sm"></div>
+        </div>
+        <div class="card p-5 space-y-3">
+          <div><h3 class="font-bold">Six-Month Student Profile Update</h3><p class="text-xs text-slate-600">The Principal and assigned Class Teacher must update height, weight and photo every six calendar months. Overdue students appear here.</p></div>
+          <button id="loadDueProfilesBtn" class="bg-amber-600 text-white px-4 py-2 rounded-lg text-xs font-semibold">Load Due Student Profiles</button>
+          <p id="profileUpdateMessage" class="text-xs text-slate-600" aria-live="polite"></p>
+          <div id="dueProfilesList" class="space-y-3"></div>
+        </div>
+      </section>
+
+      <section id="tab-store" class="tab-section hidden space-y-4">
+        <div class="card p-5 space-y-3">
+          <div class="flex flex-wrap items-start justify-between gap-3"><div><h2 class="text-lg font-bold">School Axis Store</h2><p class="text-xs text-slate-600">Students and Teachers can order textbooks, notebooks, books and school supplies for counter pickup. Stock availability is refreshed from the server.</p></div><span id="storeStatusBadge" class="text-xs font-bold rounded-full px-3 py-1 bg-rose-100 text-rose-800">CLOSED / OFFLINE</span></div>
+          <p id="storeStatusMessage" class="text-xs text-slate-600" aria-live="polite">Checking store availability…</p>
+          <div id="storeAdminControls" class="hidden rounded-xl border bg-slate-50 p-3 space-y-2">
+            <h3 class="font-bold text-sm">Store availability</h3>
+            <div class="flex flex-wrap gap-2"><button id="storeOpenBtn" class="bg-emerald-600 text-white px-4 py-2 rounded-lg text-xs font-semibold">Open Store / Enable Orders</button><button id="storeCloseBtn" class="bg-rose-600 text-white px-4 py-2 rounded-lg text-xs font-semibold">Close Store / Stop Orders</button></div>
+            <p class="text-[11px] text-slate-500">When closed or offline, the server rejects new orders and no stock entry is created.</p>
+          </div>
+          <div id="storeAddItemBox" class="hidden rounded-xl border bg-slate-50 p-3 space-y-2">
+            <h3 class="font-bold text-sm">Add / Update Store Item</h3>
+            <input id="storeEditItemId" type="hidden" />
+            <input id="storeItemName" placeholder="Item name (e.g. Class 6 Science Textbook)" />
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2"><select id="storeItemCategory"><option>Books</option><option>Textbooks</option><option>Notebooks</option><option>Uniform</option><option>Stationery</option><option>Lab</option><option>Other</option></select><input id="storeItemPrice" type="number" min="0" step="0.01" placeholder="Price (₹)" /><input id="storeItemQty" type="number" min="0" step="1" placeholder="Available stock quantity" /></div>
+            <input id="storeItemDescription" placeholder="Description / Class / Subject / Edition" />
+            <div class="flex gap-2"><button id="storeSaveItemBtn" class="bg-indigo-600 text-white px-4 py-2 rounded-lg text-xs font-semibold">Save Item</button><button id="storeClearItemBtn" class="border px-4 py-2 rounded-lg text-xs font-semibold">Clear</button></div>
+          </div>
+          <div><h3 class="font-bold text-sm mb-2">Available Books & Supplies</h3><div id="storeCatalog" class="grid grid-cols-1 sm:grid-cols-2 gap-3"><p class="text-xs text-slate-500">Loading items…</p></div></div>
+        </div>
+        <div class="card p-5 space-y-3"><h3 class="font-bold">My Orders / Pickup Queue</h3><p id="storeOrdersMessage" class="text-xs text-slate-500"></p><div id="storeOrdersList" class="space-y-2"></div></div>
       </section>
 
       <section id="tab-gps" class="tab-section hidden">
@@ -402,7 +483,9 @@
       document.getElementById("loginScreen").classList.add("hidden");
       document.getElementById("portalApp").classList.remove("hidden");
       document.getElementById("headerSchoolName").textContent = `${currentSchool.name} (${currentSchool.id})`;
-      document.getElementById("headerUserInfo").textContent = `${currentUser.name} | ${currentUser.role}`;
+      const childLabel = account.child?.studentName ? ` | ${account.child.studentName} · ${account.child.classDiv || "Class not set"}` : "";
+      document.getElementById("headerUserInfo").textContent = `${currentUser.name} | ${currentUser.role}${childLabel}`;
+      document.getElementById("switchChildBtn")?.classList.toggle("hidden", !(account.role === "parent" && account.familyAccount));
       document.getElementById("roleBadge").textContent = currentUser.role;
       const isStaff = currentUser.role === "Teacher" || currentUser.role === "Principal";
       document.getElementById("mcqTeacherBox").classList.toggle("hidden", !isStaff);

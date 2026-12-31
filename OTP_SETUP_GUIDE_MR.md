@@ -83,3 +83,6 @@ node migrate-login-ids.js
 - OTP Troubleshooting मध्ये चार पायऱ्या स्पष्टपणे दिसतात: HTTPS Hosting, Phone provider + India SMS region, Authorized domain + billing/reCAPTCHA, आणि त्याच +91 नंबरला Super Admin claim देणे.
 - बदल deploy केल्यानंतर browser मध्ये hard refresh करा किंवा site cache clear करा. Service worker cache `schoolaxis-pwa-v16` वर अपडेट केला आहे.
 - OTP SMS प्रत्यक्ष पोहोचल्याची खात्री फक्त Firebase Console मधील SMS usage/logs व registered फोनवरून करता येईल.
+
+
+Parent/Family Email Login साठी Firebase Authentication मध्ये Email/Password provider सुद्धा Enable करा. तपशील आणि migration साठी FAMILY_ACCOUNT_SETUP_MR.md पहा.

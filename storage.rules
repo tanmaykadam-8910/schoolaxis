@@ -16,6 +16,11 @@ service firebase.storage {
       allow write: if signedIn() && request.auth.token.schoolId == schoolId &&
         (request.auth.uid == uid || request.auth.token.role in ['principal','clerk']) && safeUpload();
     }
+    match /schools/{schoolId}/student-profile-photos/{studentRecordId}/{fileName} {
+      allow read: if signedIn() && request.auth.token.schoolId == schoolId && request.auth.token.role in ['principal','teacher','clerk'];
+      allow write: if schoolStaff(schoolId) && request.resource != null &&
+        request.resource.size < 5 * 1024 * 1024 && request.resource.contentType.matches('image/.*');
+    }
     match /schools/{schoolId}/teaching/{allPaths=**} {
       allow read: if memberOf(schoolId);
       allow write: if schoolStaff(schoolId) && safeUpload();

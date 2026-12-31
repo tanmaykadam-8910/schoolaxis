@@ -48,6 +48,9 @@
           ".read": false,
           ".write": false
         },
+        "idCardTokens": {
+          ".indexOn": ["studentRecordId"]
+        },
         "auditLog": {
           ".read": false,
           ".write": false

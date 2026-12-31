@@ -1,13 +1,13 @@
 School Axis ERP — GO DIGITAL
-Package: Remaining Features / Integrations Build
+Package: Family Login + Student ID Card / QR + Six-Month Profile Update + School Store
 Default UI language: English
 Firebase Functions runtime: Node.js 22
 firebase-admin: ^14.7.0
 firebase-functions: ^7.4.1
 Capacitor wrapper: ^8.7.x (Android/iOS source starter only)
-ERP server collections: 32
-Advanced additions: consent-based admission follow-up; timed server-validated MCQ sessions; RFID timestamp/nonce replay protection; payroll unique unpaid-day calculation; SMS/WhatsApp/FCM integration source; scheduled fee reminders; daily private backups; mobile wrapper source
+Existing ERP server collections: 32
+New dedicated services: revocable student QR cards; staff QR lookup; name/class search; six-calendar-month student height/weight/photo update; school store catalogue; atomic stock reservation; pickup confirmation; store open/closed gate
+Store default state: CLOSED (Principal/Clerk/Librarian must open it)
 Build date: 2026-12-31
-Validation: static/source checks + ZIP integrity; no live provider, Firebase Emulator, hardware, Android Studio or Xcode tests
-
-Login upgrade: username/password + phone OTP + OTP password reset; Super Admin bootstrap tanmay/8910 (temporary, first-login change required); scrypt password hashing and login rate limiting.
+Validation: source syntax, JSON, HTML links/IDs, mobile asset sync and ZIP integrity; no live Firebase, camera, hardware or production tests
+Latest validation: JavaScript syntax; Functions package check; JSON parse; HTML duplicate-ID/local-reference checks; frontend callable-to-backend export mapping; mobile sync; ZIP integrity. Live Firebase/browser/camera/hardware tests not performed.

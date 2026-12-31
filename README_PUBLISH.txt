@@ -10,6 +10,7 @@ WHAT THIS ZIP CONTAINS
 - Online admission application: admission.html?school=SCHOOL_ID
 - Super Admin service setup: integrations-admin.html
 - 32 server-side ERP collections and Firebase Cloud Functions.
+- Parent Family Email Login: one verified email can open multiple linked children/classes across schools; includes Switch Child and Remember Me.
 - Razorpay subscription, fee-invoice and admission-application payment flows with server verification.
 - Fee installment invoice generation, concession calculations, daily late-fee maintenance and reminders.
 - Class roster attendance, absence alerts, FCM, MSG91 SMS and WhatsApp template dispatch source; consent-based admission CRM follow-up at 09:00 IST.
@@ -35,7 +36,7 @@ DEPLOY FIREBASE BACKEND
 2. Install Firebase CLI, sign in and select the project:
    firebase login
    firebase use schoolaxis8910
-3. Enable Firebase Authentication -> Phone; Realtime Database; Cloud Storage.
+3. Enable Firebase Authentication -> Phone and Email/Password; add your Hosting domain under Authorized domains; enable Realtime Database and Cloud Storage.
 4. Install Functions dependencies and run syntax checks:
    cd functions
    npm install
@@ -48,10 +49,11 @@ DEPLOY FIREBASE BACKEND
    firebase functions:secrets:set MSG91_TEMPLATE_ID
    firebase functions:secrets:set MSG91_SENDER_ID
    firebase functions:secrets:set META_WA_ACCESS_TOKEN
-6. On a trusted owner PC, run `connect-super-admin.cmd`; it assigns the Super Admin custom claim and creates the first username `tanmay` with temporary password `8910`. Change this temporary password immediately after first login. This requires the local service-account JSON path; never upload that file.
-7. Deploy all Firebase resources:
+6. To connect family accounts, see `FAMILY_ACCOUNT_SETUP_MR.md`. Enter the same verified Parent Email in every sibling's Student Profile. For existing records, run `migrate-parent-email-links.cmd` once from a trusted owner PC.
+7. On a trusted owner PC, run `connect-super-admin.cmd`; it assigns the Super Admin custom claim and creates the first username `tanmay` with temporary password `8910`. Change this temporary password immediately after first login. This requires the local service-account JSON path; never upload that file.
+8. Deploy all Firebase resources:
    firebase deploy --only functions,hosting,database,storage
-8. Open:
+9. Open:
    School portal: https://YOUR_HOSTING_DOMAIN/index.html
    Super Admin: https://YOUR_HOSTING_DOMAIN/super-admin.html
    Integrations: https://YOUR_HOSTING_DOMAIN/integrations-admin.html
@@ -75,7 +77,7 @@ Open the `mobile` folder in a terminal, run `npm install`, then `npm run android
 
 SECURITY / HONEST LIMITATIONS
 -----------------------------
-- Passwords are never stored in plaintext or shown to Super Admin. Username/password logins use server-side salted scrypt hashes; forgotten passwords are reset only after registered-phone OTP verification. Users can also sign in directly with mobile OTP.
+- Passwords are never stored in plaintext or shown to Super Admin. Parent Family accounts use Firebase Email/Password with verified email; each parent sees only Student Profiles explicitly linked by the school using Parent Email. Username/password logins use server-side salted scrypt hashes; forgotten passwords are reset only after registered-phone OTP verification. Users can also sign in directly with mobile OTP.
 - External providers and hardware are not connected by merely extracting this ZIP. Set credentials, get provider approval/consent and perform end-to-end tests.
 - Browser GPS only runs while the page is active; background tracking requires native plugin wiring and OS permissions. Stop ETA is a straight-line approximation, not road navigation.
 - RFID webhook protocol and sample sender are included; no specific reader SDK/hardware is bundled.
@@ -107,3 +109,14 @@ SUPER ADMIN PHONE OTP SETUP
 4. If OTP delivery fails, follow the exact Firebase error guidance in the portal and OTP_SETUP_GUIDE_MR.md.
 5. The first Super Admin credentials created by the setup script are Login ID `tanmay` and temporary Password `8910`. A new password (minimum 8 characters with letters and numbers) is mandatory on first username/password login.
 6. For existing school users, run `node migrate-login-ids.js` from the `functions` folder with the trusted service-account credential. They can then sign in by mobile OTP and set their own password.
+
+Student ID Cards / QR / Six-Month Updates / Store
+------------------------------------------------
+- Student ID & Profile tab is visible to Principal, Teacher and Clerk roles.
+- Assign teachers a Class Teacher for value in Manage Teacher Accounts (comma separated, e.g. 5-A, 6-B). Existing teacher assignments can be updated in the Staff module using the teacher UID record.
+- Search by student name and/or class; generate/print a unique QR ID card. Reissue revokes the previous QR. QR scan must happen inside authenticated staff portal.
+- Load Due Student Profiles; the Principal or assigned Class Teacher enters height, weight and a fresh photo every six calendar months.
+- Photo upload path requires Firebase Storage rules in storage.rules. Deploy the Storage rules with the rest of the project.
+- School Store defaults CLOSED. Principal/Clerk/Librarian adds stock and opens the store. Students/Teachers can see availability and place pickup orders only while the store and their device are online. Backend transaction prevents overselling.
+- Camera QR scan requires HTTPS, permission and a current Chromium browser supporting BarcodeDetector. Name/Class search is the fallback.
+- Run the Firebase Emulator rules checks, privacy review, revoked-QR tests, photo upload tests, inventory race/closed-store tests and restore tests before production.
