@@ -1,4 +1,4 @@
-const CACHE_NAME = "schoolaxis-pwa-v19";
+const CACHE_NAME = "schoolaxis-pwa-security-v25";
 const APP_SHELL = [
   "./index.html",
   "./advanced-services.js",

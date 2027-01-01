@@ -13,6 +13,12 @@ const roleAllowed = (...roles) => roles.includes(account?.role);
 function setVisible(id, yes) { const el = $(id); if (el) el.classList.toggle('hidden', !yes); }
 function showAccount(a) {
   account = a;
+  if (window.SchoolAxisDemoMode || a.demoMode) {
+    document.querySelectorAll('#tab-advanced button').forEach(button => { button.disabled = true; button.classList.add('opacity-50','cursor-not-allowed'); });
+    notify('Demo Mode is preview only. Live attendance, notifications, payments and GPS actions are disabled.');
+    return;
+  }
+  document.querySelectorAll('#tab-advanced button').forEach(button => { button.disabled = false; button.classList.remove('opacity-50','cursor-not-allowed'); });
   if ($('consentSms')) $('consentSms').checked = a.notificationConsent?.sms === true;
   if ($('consentWhatsApp')) $('consentWhatsApp').checked = a.notificationConsent?.whatsapp === true;
   setVisible('advancedNotifyCard', roleAllowed('principal','teacher'));
@@ -57,15 +63,21 @@ $('sendAnnouncementBtn')?.addEventListener('click', async () => {
   try {
     const title = $('announcementTitle').value.trim(), body = $('announcementBody').value.trim();
     if (!title || !body) throw new Error('Enter a title and message.');
-    const result = (await call('sendSchoolAnnouncement')({ title, body, targetRole: $('announcementAudience').value, classDiv: $('announcementClass').value.trim(), channel: $('announcementChannel').value })).data;
+    const announcementClass = account?.role === 'teacher' ? (account.selectedClassDiv || window.SchoolAxisSelectedClass || '') : $('announcementClass').value.trim();
+    if (account?.role === 'teacher' && $('announcementClass').value.trim() && $('announcementClass').value.trim().toLowerCase() !== announcementClass.toLowerCase()) throw new Error('Teachers can announce only to the currently selected class. Use Switch Class to change.');
+    const result = (await call('sendSchoolAnnouncement')({ title, body, targetRole: $('announcementAudience').value, classDiv: announcementClass, channel: $('announcementChannel').value })).data;
     notify(`Sent. Push: ${result.pushSent}, SMS: ${result.smsSent}, WhatsApp: ${result.whatsappSent}. Skipped without consent: ${result.skippedNoConsent}. ${result.errors?.length ? result.errors.slice(0,2).join(' | ') : ''}`);
   } catch (e) { notify(e.message || 'Announcement could not be sent.', true); }
 });
 
 $('loadAttendanceRosterBtn')?.addEventListener('click', async () => {
   try {
-    const classDiv = $('bulkAttendanceClass').value.trim(); if (!classDiv) throw new Error('Enter a class and division.');
-    const rows = (await call('schoolListRecords')({ collection: 'studentProfiles' })).data.records || [];
+    const typedClass = $('bulkAttendanceClass').value.trim();
+    const classDiv = account?.role === 'teacher' ? (account.selectedClassDiv || window.SchoolAxisSelectedClass || '') : typedClass;
+    if (!classDiv) throw new Error('Choose a connected class and division first.');
+    if (account?.role === 'teacher' && typedClass && typedClass.toLowerCase() !== classDiv.toLowerCase()) throw new Error('Teachers can take attendance only for the currently selected class. Use Switch Class to change.');
+    if (account?.role === 'teacher') $('bulkAttendanceClass').value = classDiv;
+    const rows = (await call('schoolListRecords')({ collection: 'studentProfiles', classDiv })).data.records || [];
     roster = rows.filter(s => s.classDiv === classDiv && s.status !== 'Left');
     const box = $('bulkAttendanceRoster'); box.replaceChildren();
     if (!roster.length) throw new Error('No student profiles found for this class.');
@@ -82,7 +94,9 @@ $('loadAttendanceRosterBtn')?.addEventListener('click', async () => {
 $('bulkAttendanceSubmitBtn')?.addEventListener('click', async () => {
   try {
     const statuses = {}; $('bulkAttendanceRoster').querySelectorAll('select[data-uid]').forEach(s => statuses[s.dataset.uid] = s.value);
-    const result = (await call('schoolBulkMarkAttendance')({ classDiv: $('bulkAttendanceClass').value.trim(), date: $('bulkAttendanceDate').value, statuses })).data;
+    const attendanceClass = account?.role === 'teacher' ? (account.selectedClassDiv || window.SchoolAxisSelectedClass || '') : $('bulkAttendanceClass').value.trim();
+    if (!attendanceClass) throw new Error('Choose a connected class before saving attendance.');
+    const result = (await call('schoolBulkMarkAttendance')({ classDiv: attendanceClass, date: $('bulkAttendanceDate').value, statuses })).data;
     notify(`Attendance saved for ${result.saved} students; ${result.absent} absent. Parent push notifications sent: ${result.parentPushSent}.`);
   } catch (e) { notify(e.message || 'Attendance could not be saved.', true); }
 });

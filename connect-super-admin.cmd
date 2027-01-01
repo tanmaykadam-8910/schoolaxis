@@ -19,10 +19,10 @@ call npm install
 if errorlevel 1 (echo npm install failed. Install Node.js 22 LTS and try again.& popd & pause & exit /b 5)
 echo.
 echo Assigning Super Admin custom claim to %OWNER_PHONE% ...
-node set-super-admin.js "%OWNER_PHONE%" tanmay 8910
+node set-super-admin.js "%OWNER_PHONE%" tanmay
 if errorlevel 1 (echo. & echo Super Admin setup failed. Read OTP_SETUP_GUIDE_MR.md.& popd & pause & exit /b 6)
 echo.
-echo SUCCESS. Initial login ID: tanmay | Temporary password: 8910 (change immediately).
+echo SUCCESS. Initial login ID: tanmay. A random one-time password was printed by the setup script; change it immediately.
 echo Sign in at https://YOUR-HOST/super-admin.html. Mobile OTP reset is also available.
 popd
 pause

@@ -1,8 +1,5 @@
 import { app, auth, functions } from './firebase-init.js';
 import { httpsCallable } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-functions.js';
-import { getStorage, ref as storageRef, uploadBytes, getDownloadURL } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-storage.js';
-
-const storage = getStorage(app);
 const call = (name, data = {}) => httpsCallable(functions, name)(data);
 const $ = (id) => document.getElementById(id);
 let account = null;
@@ -24,12 +21,20 @@ function showNav() {
   $('schoolStoreNav')?.classList.toggle('hidden', !(canManageStore() || canOrderStore()));
   $('storeAdminControls')?.classList.toggle('hidden', !canManageStore());
   $('storeAddItemBox')?.classList.toggle('hidden', !canManageStore());
+  $('sixMonthUpdatePanel')?.classList.toggle('hidden', !['principal','teacher'].includes(account?.role));
 }
 function onAccount(event) {
   account = event.detail || window.SchoolAxisAccount || null;
   if (!account) return;
   showNav();
-  if (allowedStaff()) loadDueProfiles();
+  if (window.SchoolAxisDemoMode) {
+    $('studentIdCardsNav')?.classList.add('hidden');
+    $('schoolStoreNav')?.classList.add('hidden');
+    $('sixMonthUpdatePanel')?.classList.add('hidden');
+    say('storeStatusMessage','Demo Mode is read-only. Live store and student services are disabled.');
+    return;
+  }
+  if (['principal','teacher'].includes(account.role)) loadDueProfiles();
   if (canManageStore() || canOrderStore()) loadStore();
 }
 window.addEventListener('schoolaxis:account', onAccount);
@@ -44,20 +49,21 @@ async function loadQRCodeLibrary() {
     document.head.appendChild(script);
   });
 }
-async function photoUrlFromPath(path) {
-  if (!path) return '';
-  try { return await getDownloadURL(storageRef(storage, path)); } catch (_) { return ''; }
+async function photoUrlForStudent(studentRecordId) {
+  if (!studentRecordId) return '';
+  try { const { data } = await call('getStudentProfilePhotoUrl', { studentRecordId, classDiv: account?.role === 'teacher' ? (account.selectedClassDiv || window.SchoolAxisSelectedClass || '') : '' }); return data.url || ''; }
+  catch (_) { return ''; }
 }
-async function printStudentIdCard(profile, qrPayload, idNumber) {
+async function printStudentIdCard(profile, qrPayload, idNumber, win, studentRecordId) {
+  if (!win || win.closed) throw new Error('The print window was blocked. Allow pop-ups and try again.');
   await loadQRCodeLibrary();
-  const photoUrl = profile.photoUrl || await photoUrlFromPath(profile.photoPath);
-  const win = window.open('', '_blank', 'width=720,height=640');
-  if (!win) throw new Error('Allow pop-ups to print the Student ID Card.');
+  const photoUrl = await photoUrlForStudent(studentRecordId);
   const payload = JSON.stringify(qrPayload);
+  const photoUrlLiteral = JSON.stringify(photoUrl || '');
   win.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Student ID Card</title><style>
   *{box-sizing:border-box}body{font-family:Arial,sans-serif;background:#eef4fa;padding:24px;color:#10233d}.card{width:340px;min-height:214px;margin:auto;border:2px solid #174b7b;border-radius:16px;background:#fff;overflow:hidden}.head{background:#102f57;color:white;text-align:center;padding:10px}.brand{font-size:17px;font-weight:800;letter-spacing:2px}.tag{font-size:10px;color:#8ff4df;letter-spacing:3px;margin-top:3px}.body{display:flex;gap:12px;padding:14px}.photo{width:78px;height:96px;object-fit:cover;border:1px solid #ccd6e3;border-radius:7px;background:#e8eef5}.details{font-size:11px;line-height:1.8;flex:1}.name{font-size:15px;font-weight:800;margin-bottom:5px}.qr{width:92px;height:92px;display:grid;place-items:center}.id{font-size:9px;color:#52657d;margin-top:6px}.foot{text-align:center;padding:7px;background:#eff6ff;font-size:9px;color:#35516e}@media print{body{background:white;padding:0}.card{margin:0;box-shadow:none}}
   </style><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"><\/script></head><body><div class="card"><div class="head"><div class="brand">${safe(profile.schoolName || 'SCHOOL AXIS')}</div><div class="tag">GO DIGITAL</div></div><div class="body"><img class="photo" src="${safe(photoUrl || './icon-192.webp')}" onerror="this.src='./icon-192.webp'"><div class="details"><div class="name">${safe(profile.studentName)}</div><div>Class: <b>${safe(profile.classDiv)}</b></div><div>Roll No: <b>${safe(profile.rollNo || '—')}</b></div><div>GR No: <b>${safe(profile.grNo || '—')}</b></div><div class="id">ID: ${safe(idNumber)}</div></div><div class="qr" id="qr"></div></div><div class="foot">If found, please return this card to the school office.</div></div><script>
-  const payload=${payload};window.onload=()=>{new QRCode(document.getElementById('qr'),{text:payload,width:88,height:88,correctLevel:QRCode.CorrectLevel.M});setTimeout(()=>window.print(),650);};
+  const payload=${payload};const privatePhotoUrl=${photoUrlLiteral};window.onload=()=>{if(!window.QRCode){document.body.insertAdjacentText('afterbegin','QR library unavailable. Connect to the internet and retry.');return;}new QRCode(document.getElementById('qr'),{text:payload,width:88,height:88,correctLevel:QRCode.CorrectLevel.M});setTimeout(()=>window.print(),650);};window.addEventListener('afterprint',()=>{try{if(privatePhotoUrl&&window.opener)if(privatePhotoUrl.startsWith('blob:'))window.opener.URL.revokeObjectURL(privatePhotoUrl);}catch(_){}});
   <\/script></body></html>`);
   win.document.close();
 }
@@ -68,7 +74,8 @@ async function searchStudents() {
   say('idCardMessage','Searching student records…');
   $('idSearchResults')?.replaceChildren();
   try {
-    const { data } = await call('schoolSearchStudentsForIdCard', { name, classDiv });
+    const effectiveClass = account?.role === 'teacher' ? (account.selectedClassDiv || window.SchoolAxisSelectedClass || '') : classDiv;
+    const { data } = await call('schoolSearchStudentsForIdCard', { name, classDiv: effectiveClass });
     const rows = data.results || [];
     if (!rows.length) return say('idCardMessage','No student found. Check the spelling and class/division.');
     say('idCardMessage', `${rows.length} matching student profile(s) found.`);
@@ -80,9 +87,13 @@ async function searchStudents() {
       info.append(title, sub);
       const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'bg-indigo-600 text-white px-3 py-2 rounded-lg text-xs font-semibold'; btn.textContent = 'Generate ID Card';
       btn.addEventListener('click', async () => {
+        // Open synchronously inside the user gesture so browsers do not block the print popup after the network call.
+        const printWindow = window.open('', '_blank', 'width=720,height=640');
+        if (!printWindow) return say('idCardMessage', 'Allow pop-ups for this site, then generate the ID card again.', true);
+        printWindow.document.write('<!doctype html><title>Preparing Student ID Card</title><p style="font:16px Arial;padding:24px">Preparing your secure ID card…</p>');
         btn.disabled = true; btn.textContent = 'Generating…';
-        try { const result = await call('issueStudentIdCard', { studentRecordId: student.id }); await printStudentIdCard(result.data.profile, result.data.qrPayload, result.data.idNumber); btn.textContent = 'Card Generated'; }
-        catch (e) { btn.disabled = false; btn.textContent = 'Generate ID Card'; say('idCardMessage', e.message || 'Could not generate the ID card.', true); }
+        try { const result = await call('issueStudentIdCard', { studentRecordId: student.id, classDiv: account?.role === 'teacher' ? (account.selectedClassDiv || window.SchoolAxisSelectedClass || '') : '' }); await printStudentIdCard(result.data.profile, result.data.qrPayload, result.data.idNumber, printWindow, student.id); btn.textContent = 'Card Generated'; }
+        catch (e) { if (!printWindow.closed) printWindow.close(); btn.disabled = false; btn.textContent = 'Generate ID Card'; say('idCardMessage', e.message || 'Could not generate the ID card.', true); }
       });
       row.append(info, btn); $('idSearchResults').append(row);
     }
@@ -116,7 +127,7 @@ async function scanStudentQR() {
           const payload = codes[0].rawValue;
           await stopScanner();
           say('idCardMessage','QR detected. Verifying card and loading student profile…');
-          const { data } = await call('resolveStudentIdCardQr', { qrPayload: payload });
+          const { data } = await call('resolveStudentIdCardQr', { qrPayload: payload, classDiv: account?.role === 'teacher' ? (account.selectedClassDiv || window.SchoolAxisSelectedClass || '') : '' });
           const p = data.profile || {};
           $('idScanResult').classList.remove('hidden');
           $('idScanResult').innerHTML = `<div class="font-bold text-base">${safe(p.studentName)}</div><div>${safe(p.classDiv)} · Roll ${safe(p.rollNo || '—')} · GR ${safe(p.grNo || '—')}</div>${p.heightCm ? `<div>Height: ${safe(p.heightCm)} cm</div>` : ''}${p.weightKg ? `<div>Weight: ${safe(p.weightKg)} kg</div>` : ''}<div class="text-xs text-slate-600 mt-1">${safe(p.schoolName)}</div>`;
@@ -134,7 +145,7 @@ async function loadDueProfiles() {
   say('profileUpdateMessage','Checking six-month update schedule…');
   $('dueProfilesList')?.replaceChildren();
   try {
-    const { data } = await call('getDueStudentProfileUpdates');
+    const { data } = await call('getDueStudentProfileUpdates', { classDiv: account?.role === 'teacher' ? (account.selectedClassDiv || window.SchoolAxisSelectedClass || '') : '' });
     const rows = data.students || [];
     say('profileUpdateMessage', rows.length ? `${rows.length} student profile(s) need a six-month update.` : 'All assigned student profiles are up to date.');
     for (const student of rows) {
@@ -153,9 +164,12 @@ async function savePhysicalUpdate(event) {
   if (!Number.isFinite(heightCm) || heightCm < 30 || heightCm > 250 || !Number.isFinite(weightKg) || weightKg < 2 || weightKg > 250) return say('profileUpdateMessage','Enter valid height and weight values.',true);
   button.disabled = true; button.textContent = 'Uploading photo & saving…';
   try {
-    const path = `schools/${account.schoolId}/student-profile-photos/${studentRecordId}/${Date.now()}_${file.name.replace(/[^a-zA-Z0-9._-]/g,'_')}`;
-    await uploadBytes(storageRef(storage,path),file,{contentType:file.type});
-    await call('saveStudentProfileSixMonthUpdate',{studentRecordId,heightCm,weightKg,photoPath:path});
+    const classDiv = account?.role === 'teacher' ? (account.selectedClassDiv || window.SchoolAxisSelectedClass || '') : '';
+    const upload = await call('getStudentProfilePhotoUploadUrl', { studentRecordId, contentType: file.type, classDiv });
+    const uploaded = await fetch(upload.data.uploadUrl, { method: 'PUT', headers: { 'Content-Type': upload.data.contentType }, body: file });
+    if (!uploaded.ok) throw new Error(`Photo upload failed (${uploaded.status}). Check the Storage CORS setup and try again.`);
+    const path = upload.data.photoPath;
+    await call('saveStudentProfileSixMonthUpdate',{studentRecordId,heightCm,weightKg,photoPath:path,classDiv});
     form.remove(); say('profileUpdateMessage','Student profile updated. Next update is due in six calendar months.');
   } catch (e) { button.disabled = false; button.textContent = 'Save Six-Month Update'; say('profileUpdateMessage',e.message||'Could not save student update.',true); }
 }
@@ -170,11 +184,23 @@ async function loadStore() {
     badge.className = `text-xs font-bold rounded-full px-3 py-1 ${open ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}`;
     text($('storeStatusMessage'), `${data.statusMessage || (open ? 'Store is open.' : 'Store is closed.')} ${navigator.onLine ? '' : 'Your device is offline.'}`);
     renderStore();
-  } catch (e) { say('storeStatusMessage', e.message || 'Could not load store availability.', true); }
+  } catch (e) {
+    // Fail closed: stale catalogue data must never leave order buttons enabled when
+    // the server's current availability cannot be confirmed.
+    storeState = { ...storeState, isOpen: false };
+    renderStore();
+    const badge = $('storeStatusBadge'); if (badge) { badge.textContent = 'AVAILABILITY UNKNOWN'; badge.className = 'text-xs font-bold rounded-full px-3 py-1 bg-amber-100 text-amber-800'; }
+    say('storeStatusMessage', e.message || 'Could not load store availability. Orders are disabled until availability can be confirmed.', true);
+  }
 }
 function renderStore() {
   const catalog = $('storeCatalog'); catalog.replaceChildren();
   const online = navigator.onLine; const accepting = storeState.isOpen && online;
+  const badge = $('storeStatusBadge');
+  if (badge) {
+    badge.textContent = !online ? 'DEVICE OFFLINE · ORDERS DISABLED' : (storeState.isOpen ? 'OPEN · ORDERS ENABLED' : 'CLOSED / OFFLINE');
+    badge.className = `text-xs font-bold rounded-full px-3 py-1 ${accepting ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}`;
+  }
   if (!storeState.items?.length) catalog.append(Object.assign(document.createElement('p'),{className:'text-xs text-slate-500',textContent:'No store products have been added yet.'}));
   for (const item of storeState.items || []) {
     const card = document.createElement('div'); card.className='border rounded-xl p-3 space-y-2';
@@ -218,11 +244,13 @@ function renderStore() {
   }
 }
 async function setStoreOpen(isOpen) {
+  if (!navigator.onLine) return say('storeStatusMessage','Your device is offline. Store status was not changed.',true);
   const statusMessage = isOpen ? 'Store is open for orders and pickup.' : 'The school store is currently closed. Online orders are disabled.';
   try { await call('storeSetOpenStatus',{isOpen,statusMessage}); await loadStore(); }
   catch(e) { say('storeStatusMessage',e.message||'Could not update store status.',true); }
 }
 async function saveStoreItem() {
+  if (!navigator.onLine) return say('storeStatusMessage','Your device is offline. No stock entry was saved.',true);
   const item={id:$('storeEditItemId').value,name:$('storeItemName').value.trim(),category:$('storeItemCategory').value,price:Number($('storeItemPrice').value),availableQty:Number($('storeItemQty').value),description:$('storeItemDescription').value.trim(),active:true};
   try { await call('storeAdminSaveItem',item); $('storeItemName').value='';$('storeItemPrice').value='';$('storeItemQty').value='';$('storeItemDescription').value='';$('storeEditItemId').value='';say('storeStatusMessage','Store item and available stock saved.');await loadStore(); }
   catch(e) { say('storeStatusMessage',e.message||'Could not save the store item.',true); }

@@ -50,7 +50,7 @@ DEPLOY FIREBASE BACKEND
    firebase functions:secrets:set MSG91_SENDER_ID
    firebase functions:secrets:set META_WA_ACCESS_TOKEN
 6. To connect family accounts, see `FAMILY_ACCOUNT_SETUP_MR.md`. Enter the same verified Parent Email in every sibling's Student Profile. For existing records, run `migrate-parent-email-links.cmd` once from a trusted owner PC.
-7. On a trusted owner PC, run `connect-super-admin.cmd`; it assigns the Super Admin custom claim and creates the first username `tanmay` with temporary password `8910`. Change this temporary password immediately after first login. This requires the local service-account JSON path; never upload that file.
+7. On a trusted owner PC, run `connect-super-admin.cmd`; it assigns the Super Admin custom claim and creates the first username `tanmay` with a randomly generated one-time password printed only in the trusted local terminal. Change this temporary password immediately after first login. This requires the local service-account JSON path; never upload that file.
 8. Deploy all Firebase resources:
    firebase deploy --only functions,hosting,database,storage
 9. Open:
@@ -77,7 +77,7 @@ Open the `mobile` folder in a terminal, run `npm install`, then `npm run android
 
 SECURITY / HONEST LIMITATIONS
 -----------------------------
-- Passwords are never stored in plaintext or shown to Super Admin. Parent Family accounts use Firebase Email/Password with verified email; each parent sees only Student Profiles explicitly linked by the school using Parent Email. Username/password logins use server-side salted scrypt hashes; forgotten passwords are reset only after registered-phone OTP verification. Users can also sign in directly with mobile OTP.
+- School Portal roles sign in with the Gmail + Password registered by the school. Principal Gmail is set by Super Admin; Class Teacher Gmail and one or more assigned classes are set by Principal. Teacher login shows connected classes and student counts, then Open Class / Switch Class. Student, Accountant, Clerk, Librarian and Driver accounts are created with Gmail by Super Admin. Parents create a verified Gmail + Password Family account and see only Student Profiles explicitly linked by the school using Parent Email. Forgot Password sends a reset link to the registered Gmail. Super Admin owner login/recovery is separate and may use owner Phone OTP. Passwords are never stored in plaintext or shown to Super Admin.
 - External providers and hardware are not connected by merely extracting this ZIP. Set credentials, get provider approval/consent and perform end-to-end tests.
 - Browser GPS only runs while the page is active; background tracking requires native plugin wiring and OS permissions. Stop ETA is a straight-line approximation, not road navigation.
 - RFID webhook protocol and sample sender are included; no specific reader SDK/hardware is bundled.
@@ -88,7 +88,7 @@ SECURITY / HONEST LIMITATIONS
 - Backups are scheduled source code; production schedule/bucket billing and restore tests must be completed before relying on them.
 - Functions syntax/static checks are not a substitute for Firebase Emulator, provider sandbox, hardware or production security tests.
 
-Do not use real student records until Firebase Phone Auth, custom claims, Functions, Database/Storage rules, payment test flow and role permissions have been deployed and validated. Store only necessary personal data and apply the school's privacy, retention and access policies.
+Do not use real student records until Firebase Email/Password (and Super Admin Phone OTP if enabled), custom claims, Functions, Database/Storage rules, payment test flow and role permissions have been deployed and validated. Store only necessary personal data and apply the school's privacy, retention and access policies.
 
 
 SDK versions in this package
@@ -98,7 +98,7 @@ firebase-admin: ^14.7.0
 firebase-functions: ^7.4.1
 Capacitor wrapper source: 8.7.x (Android/iOS starter only; no signed APK/IPA included)
 
-Before live use, install Functions dependencies in the functions folder, deploy Firestore/Realtime Database and Storage rules, configure Functions secrets, enable OTP/FCM providers, connect the required WhatsApp/SMS/Razorpay accounts and run sandbox/emulator tests. Hardware integrations require a compatible RFID reader and vendor bridge.
+Before live use, install Functions dependencies in the functions folder, deploy Realtime Database and Storage rules, configure Functions secrets, enable Email/Password and Super Admin Phone OTP as required, configure FCM, connect the required WhatsApp/SMS/Razorpay accounts and run sandbox/emulator tests. Hardware integrations require a compatible RFID reader and vendor bridge.
 
 
 SUPER ADMIN PHONE OTP SETUP
@@ -120,3 +120,23 @@ Student ID Cards / QR / Six-Month Updates / Store
 - School Store defaults CLOSED. Principal/Clerk/Librarian adds stock and opens the store. Students/Teachers can see availability and place pickup orders only while the store and their device are online. Backend transaction prevents overselling.
 - Camera QR scan requires HTTPS, permission and a current Chromium browser supporting BarcodeDetector. Name/Class search is the fallback.
 - Run the Firebase Emulator rules checks, privacy review, revoked-QR tests, photo upload tests, inventory race/closed-store tests and restore tests before production.
+
+
+Student profile photo signed URL setup
+-------------------------------------
+Student profile photos are no longer directly readable by Class Teachers from Firebase Storage.
+The callable `getStudentProfilePhotoUrl` checks the teacher's assigned class and returns a 60-second signed URL.
+If signed URL generation fails, grant the Cloud Functions runtime service account the
+`roles/iam.serviceAccountTokenCreator` role on itself in Google Cloud IAM, then redeploy Functions.
+After deploying the single-current-QR token-pointer update, reissue any ID cards printed by older builds.
+
+
+LOGIN UPDATE — GMAIL + CONNECTED CLASSES
+---------------------------------------
+- Principal Gmail is added by Super Admin in Add / Edit School. A password setup/reset link is sent when required.
+- Principal adds each Class Teacher with a Gmail address and comma-separated class assignments (e.g. 5-A, 6-B).
+- Teacher signs in using that registered Gmail and password. The app shows assigned classes and student counts.
+- Teacher selects Open Class and can use Switch Class to move only among assigned classes.
+- Demo Mode is available in More options and on the connected-class screen. It signs out of any live Firebase session first, uses sample data only and is read-only.
+- Enable Firebase Authentication Email/Password, set authorised Hosting domains, deploy Cloud Functions and Hosting. Email verification is required.
+- See TEACHER_GMAIL_CLASS_LOGIN_MR.md for the full Marathi setup steps.

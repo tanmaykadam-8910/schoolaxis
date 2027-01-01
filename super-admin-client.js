@@ -1,5 +1,5 @@
 import { auth, functions } from './firebase-init.js';
-import { RecaptchaVerifier, signInWithPhoneNumber, signOut, signInWithCustomToken } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
+import { RecaptchaVerifier, signInWithPhoneNumber, signOut, signInWithCustomToken, sendPasswordResetEmail } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
 import { httpsCallable } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-functions.js';
 
 const call = (name) => httpsCallable(functions, name);
@@ -283,7 +283,7 @@ function saveLocalSchools(schools) {
   const db = localDB();
   db.schools = schools.map(s => ({
     id: s.id, name: s.name, principal: s.principal, principalId: s.principalId,
-    principalPhone: s.principalPhone, phone: s.phone, email: s.email, website: s.website, address: s.address,
+    principalEmail: s.principalEmail || '', principalPhone: s.principalPhone, phone: s.phone, email: s.email, website: s.website, address: s.address,
     divisions: s.divisions || [], expiry: s.expiry, status: s.status
   }));
   for (const key of ['teachers','students','attendance','mcqs','notices','leaves','videos','chats']) if (!Array.isArray(db[key])) db[key] = [];
@@ -301,12 +301,19 @@ async function createSchoolUser() {
   try {
     const payload = {
       schoolId: el('newUserSchoolId').value.trim(), role: el('newUserRole').value,
-      name: el('newUserName').value.trim(), loginId: el('newUserLoginId').value.trim(),
-      phone: el('newUserPhone').value.trim(), classDiv: el('newUserClassDiv').value.trim(), linkedStudentUid: el('newUserLinkedStudentUid')?.value.trim() || ''
+      name: el('newUserName').value.trim(), email: el('newUserEmail').value.trim().toLowerCase(),
+      loginId: el('newUserLoginId').value.trim(), phone: el('newUserPhone').value.trim(),
+      classDiv: el('newUserClassDiv').value.trim()
     };
+    if (!/^[a-z0-9._%+-]+@gmail\.com$/i.test(payload.email)) throw new Error('Enter a valid Gmail address.');
     const { data } = await api.createSchoolUser(payload);
-    text('createUserMessage', `User account created. UID: ${data.uid}. Users can sign in by mobile OTP first, then set a username password in their own account.`);
-    el('newUserName').value = ''; el('newUserLoginId').value = ''; el('newUserPhone').value = ''; el('newUserClassDiv').value = '';
+    let mailNote = '';
+    if (data.sendPasswordSetupEmail) {
+      try { await sendPasswordResetEmail(auth, payload.email); mailNote = ' Password setup link sent to Gmail.'; }
+      catch (mailError) { mailNote = ` Account created, but setup email failed: ${mailError.message || 'Email error'}. Use Forgot password after Email/Password is enabled.`; }
+    }
+    text('createUserMessage', `User account created for ${payload.email}.${mailNote}`);
+    el('newUserName').value = ''; el('newUserEmail').value = ''; el('newUserLoginId').value = ''; el('newUserPhone').value = ''; el('newUserClassDiv').value = '';
   } catch (error) { text('createUserMessage', error.message || 'Could not create user.', true); }
   finally { button.disabled = false; }
 }
@@ -319,7 +326,7 @@ async function loadSchoolUsers() {
     const { data } = await api.listSchoolUsers({ schoolId });
     for (const user of data.users || []) {
       const tr = document.createElement('tr');
-      const values = [user.name, user.role, user.loginId, user.phone, user.active ? 'Active' : 'Disabled'];
+      const values = [user.name, user.role, user.email, user.loginId, user.phone, user.active ? 'Active' : 'Disabled'];
       for (const value of values) {
         const td = document.createElement('td'); td.className = 'p-3'; td.textContent = value || ''; tr.appendChild(td);
       }
@@ -336,9 +343,9 @@ async function loadSchoolUsers() {
       revoke.className = 'rounded-lg px-2 py-1 bg-rose-500/20 text-rose-200';
       revoke.textContent = 'Revoke Sessions';
       revoke.addEventListener('click', async () => {
-        if (!confirm(`Revoke active sessions for ${user.name || user.phone}? They must sign in again with OTP.`)) return;
+        if (!confirm(`Revoke active sessions for ${user.name || user.email}? They must sign in again with their registered Gmail and password.`)) return;
         revoke.disabled = true;
-        try { await api.revokeSessions({ schoolId, uid: user.uid }); text('manageUsersMessage', 'Sessions revoked. User must sign in again with OTP.'); }
+        try { await api.revokeSessions({ schoolId, uid: user.uid }); text('manageUsersMessage', 'Sessions revoked. User must sign in again with the registered Gmail and password.'); }
         catch (error) { text('manageUsersMessage', error.message || 'Could not revoke sessions.', true); }
         finally { revoke.disabled = false; }
       });
@@ -370,7 +377,7 @@ async function viewSchool(schoolId) {
     const p = data.profile || {};
     const editableProfile = {
       schoolId: detailSchoolId, name: p.name || '', principalName: p.principalName || '',
-      principalLoginId: p.principalLoginId || '', principalPhone: p.principalPhone || '',
+      principalLoginId: p.principalLoginId || '', principalEmail: p.principalEmail || '', principalPhone: p.principalPhone || '',
       contactPhone: p.contactPhone || p.principalPhone || '', email: p.email || '', website: p.website || '',
       address: p.address || '', divisions: p.divisions || [],
       subscriptionExpiryAt: Number(p.subscriptionExpiryAt) || 0, status: p.status || 'Active'
@@ -378,17 +385,17 @@ async function viewSchool(schoolId) {
     el('schoolDetailProfileJson').value = JSON.stringify(editableProfile, null, 2);
     el('schoolDetailProfileMessage').textContent = '';
     el('schoolDetailMeta').textContent = `School ID: ${detailSchoolId} · Status: ${p.status || 'Unknown'} · Data access is audit logged.`;
-    const profileFields = [['Name',p.name],['Principal',p.principalName],['Principal mobile',p.principalPhone],['School phone',p.contactPhone],['Email',p.email],['Website',p.website],['Address',p.address],['Divisions',(p.divisions||[]).join(', ')],['Subscription expiry',p.subscriptionExpiryAt ? new Date(p.subscriptionExpiryAt).toLocaleDateString('en-IN') : 'Not set']];
+    const profileFields = [['Name',p.name],['Principal',p.principalName],['Principal Gmail',p.principalEmail],['Principal mobile',p.principalPhone],['School phone',p.contactPhone],['Email',p.email],['Website',p.website],['Address',p.address],['Divisions',(p.divisions||[]).join(', ')],['Subscription expiry',p.subscriptionExpiryAt ? new Date(p.subscriptionExpiryAt).toLocaleDateString('en-IN') : 'Not set']];
     for (const [label,value] of profileFields) { const box=document.createElement('div'); box.className='bg-slate-900 rounded-lg p-3'; const l=document.createElement('div'); l.className='text-slate-400 text-[10px]'; l.textContent=label; const v=document.createElement('div'); v.className='font-semibold mt-1'; v.textContent=value || '—'; box.append(l,v); el('schoolDetailProfile').append(box); }
     for (const [collection,count] of Object.entries(data.counts||{})) { const box=document.createElement('div');box.className='bg-slate-900 border border-slate-700 rounded-lg p-3';const l=document.createElement('div');l.className='text-[10px] text-slate-400 break-all';l.textContent=collection;const v=document.createElement('div');v.className='font-bold text-lg';v.textContent=String(count);box.append(l,v);el('schoolDetailCounts').append(box); }
     for (const user of data.users||[]) {
       const tr=document.createElement('tr');
-      for (const val of [user.name,user.role,user.phone,user.loginId,user.active?'Active':'Disabled', user.role==='student' && user.subscriptionExpiryAt ? new Date(user.subscriptionExpiryAt).toLocaleDateString('en-IN') : '—']) {const td=document.createElement('td');td.className='p-2';td.textContent=val||'—';tr.append(td);}
+      for (const val of [user.name,user.role,user.email,user.phone,user.loginId,user.active?'Active':'Disabled', user.role==='student' && user.subscriptionExpiryAt ? new Date(user.subscriptionExpiryAt).toLocaleDateString('en-IN') : '—']) {const td=document.createElement('td');td.className='p-2';td.textContent=val||'—';tr.append(td);}
       const actions=document.createElement('td'); actions.className='p-2 whitespace-nowrap space-x-1';
       const toggle=document.createElement('button');toggle.type='button';toggle.className='rounded bg-amber-600 px-2 py-1';toggle.textContent=user.active?'Disable':'Activate';
       toggle.addEventListener('click',async()=>{try{await api.setUserActive({schoolId:detailSchoolId,uid:user.uid,active:!user.active});await viewSchool(detailSchoolId);}catch(err){el('schoolDetailMeta').textContent=err.message||'Could not update user.';}});
       const revoke=document.createElement('button');revoke.type='button';revoke.className='rounded bg-rose-700 px-2 py-1';revoke.textContent='Revoke sessions';
-      revoke.addEventListener('click',async()=>{try{await api.revokeSessions({schoolId:detailSchoolId,uid:user.uid});el('schoolDetailMeta').textContent=`Sessions revoked for ${user.name}. They must sign in again with OTP.`;}catch(err){el('schoolDetailMeta').textContent=err.message||'Could not revoke sessions.';}});
+      revoke.addEventListener('click',async()=>{try{await api.revokeSessions({schoolId:detailSchoolId,uid:user.uid});el('schoolDetailMeta').textContent=`Sessions revoked for ${user.name}. They must sign in again with the registered Gmail and password.`;}catch(err){el('schoolDetailMeta').textContent=err.message||'Could not revoke sessions.';}});
       actions.append(toggle,revoke);tr.append(actions);el('schoolDetailUsers').append(tr);
     }
     await loadSchoolAuditLog();
@@ -442,15 +449,20 @@ async function saveSchoolProfileFromDetail() {
     if (String(p.schoolId || detailSchoolId).toUpperCase() !== detailSchoolId) throw new Error('School ID cannot be changed from View School.');
     if (!p.name || !p.principalName || !p.principalPhone) throw new Error('School name, Principal name and Principal mobile are required.');
     const expiryDate = Number(p.subscriptionExpiryAt) > 0 ? new Date(Number(p.subscriptionExpiryAt)).toISOString().slice(0,10) : '';
-    await api.saveSchool({
+    const saved = await api.saveSchool({
       schoolId: detailSchoolId, name: String(p.name), principalName: String(p.principalName),
-      principalLoginId: String(p.principalLoginId || ''), principalPhone: String(p.principalPhone),
+      principalLoginId: String(p.principalLoginId || ''), principalEmail: String(p.principalEmail || ''), principalPhone: String(p.principalPhone),
       contactPhone: String(p.contactPhone || p.principalPhone), email: String(p.email || ''),
       website: String(p.website || ''), address: String(p.address || ''),
       divisions: Array.isArray(p.divisions) ? p.divisions : String(p.divisions || '').split(',').map(x=>x.trim()).filter(Boolean),
       expiryDate, status: p.status === 'Paused' ? 'Paused' : 'Active'
     });
-    message.textContent = 'School profile updated successfully.';
+    let setupNote = '';
+    if (saved.data?.sendPasswordSetupEmail && p.principalEmail) {
+      try { await sendPasswordResetEmail(auth, String(p.principalEmail)); setupNote = ' A password setup/reset link was sent to the Principal Gmail.'; }
+      catch (emailError) { setupNote = ` Principal setup email could not be sent: ${emailError.message || 'Email error'}`; }
+    }
+    message.textContent = 'School profile updated successfully.' + setupNote;
     await viewSchool(detailSchoolId);
     await loadSchools();
   } catch (error) { message.textContent = error.message || 'Could not save school profile.'; }
@@ -488,13 +500,23 @@ async function logoutAdmin() {
 window.saAdminSaveSchool = async (data) => {
   const payload = {
     schoolId: data.id, name: data.name, principalName: data.principal,
-    principalLoginId: data.principalId, principalPhone: data.principalPhone,
+    principalLoginId: data.principalId, principalEmail: data.principalEmail, principalPhone: data.principalPhone,
     contactPhone: data.phone, email: data.email, website: data.website, address: data.address,
     divisions: data.divisions, expiryDate: data.expiry, status: data.status
   };
   const result = await api.saveSchool(payload);
+  let passwordSetupEmailSent = false;
+  let passwordSetupEmailError = '';
+  if (result.data?.sendPasswordSetupEmail && data.principalEmail) {
+    try {
+      await sendPasswordResetEmail(auth, data.principalEmail);
+      passwordSetupEmailSent = true;
+    } catch (error) {
+      passwordSetupEmailError = error.message || 'Could not send the password setup email.';
+    }
+  }
   await loadSchools();
-  return result.data;
+  return { ...result.data, passwordSetupEmailSent, passwordSetupEmailError };
 };
 window.saAdminSetSchoolStatus = async (schoolId, status) => {
   const result = await api.setSchoolStatus({ schoolId, status });

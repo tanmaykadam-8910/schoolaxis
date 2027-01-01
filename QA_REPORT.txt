@@ -1,27 +1,49 @@
-School Axis — ID Card / QR / Six-Month Update / Store Build
-Date: 2026-12-31
+School Axis — Login More Options + Visible Process Indicator Update
+Audit date: 2026-12-31
 
-STATIC CHECKS PASSED
-- Node syntax check: all root JavaScript files, Functions source and mobile sync script.
-- Functions package check: index.js, extended.js, Super Admin bootstrap and migration scripts.
-- JSON parse: firebase.json, database.rules.json, manifest.json, Functions package and Capacitor package/config.
-- HTML static parse: no duplicate IDs in the main portal, Super Admin, website, admission or integrations pages.
-- Local asset references: all local script/image/manifest references resolved.
-- Client callable names matched the new server exports.
-- QR payload generation uses an opaque random token; token hash stored server-side; old token deactivated on reissue.
-- QR lookup requires authenticated same-school staff and assigned-class access for Teachers.
-- Six-month update validates numeric ranges and verifies the Firebase Storage object exists before writing profile history.
-- Student physical profile photos are readable only by authenticated school staff under the new Storage rules.
-- School Store is closed by default; server transaction rejects closed/offline orders and atomically reserves available stock.
-- Store pickup confirmation is blocked while the store is closed.
-- Capacitor mobile web bundle synced with student-services.js.
-- ZIP integrity verified with unzip -t.
+STATIC CHECKS PASSED IN THIS UPDATE
+- Node.js syntax check: portal-auth.js and all root JavaScript modules.
+- Firebase Functions syntax check: npm run check (index.js, extended.js, setup and migration scripts).
+- JSON parse: all JSON files in the project.
+- HTML static parse: no duplicate IDs in index, Super Admin, website, admission or integrations pages.
+- Local script, image, manifest and stylesheet references resolve.
+- Mobile web bundle regenerated using mobile/sync-web.cjs; index.html, portal-auth.js and
+  service-worker.js match the root source files in mobile/web-dist.
+- Service worker cache bumped to schoolaxis-pwa-v21.
+- ZIP archive integrity verified after packaging.
 
-NOT LIVE-TESTED
-- Firebase Functions deployment, Authentication, Realtime Database and Storage Rules emulator tests.
-- Actual camera permission/QR camera scan and print output in browser.
-- Actual Firebase Storage image upload and six-month update workflow.
-- Concurrent store orders on a live Firebase project, store open/close and pickup counter tests.
-- Android/iOS native build or hardware camera test.
+LOGIN UX CHANGES
+1. Added a “More sign-in options” expand/collapse button on the login page.
+2. Parent / Family Email + Password remains the primary sign-in option.
+3. More shows Username / Login ID + Password and Registered Mobile + OTP, including
+   mobile OTP password reset.
+4. Added a visible progress panel with spinner, current step, progress bar and aria-live status.
+5. Added progress steps for email login, username login, OTP send/verify, registration,
+   password reset/save, saved-session restore, and parent/student profile loading.
+6. Requests display action labels such as Signing in…, Sending OTP…, Verifying…, and Saving…
+   while the relevant button is disabled to prevent duplicate submissions.
+7. After 15 seconds, a longer-wait message advises the user to keep the page open and check
+   the network. Errors hide the spinner and display a readable message.
+8. Improved login error text contrast for readability.
+9. OTP invalid-role branch clears the progress panel; password-change-required flows no longer
+   incorrectly report that the portal has fully opened.
 
-Production deployment and an authorized test school account are required for end-to-end verification. The Store defaults to CLOSED until authorised school staff open it and add items.
+NOT CONFIGURED / NOT LIVE-TESTED
+- Google / Apple sign-in are intentionally not shown. Those Firebase providers and account
+  linking have not been configured in this project.
+- Live Firebase Authentication, email verification, password login, OTP SMS delivery,
+  real network delays, and successful hosted sign-in cannot be verified from this local build.
+- Static progress states do not represent a server-reported percentage; they represent the
+  current stage. A request that exceeds 15 seconds shows a longer-wait hint.
+
+DEPLOYMENT
+Only client HTML/JavaScript and PWA cache version changed in this update. Deploy hosting:
+  firebase deploy --only hosting
+
+If using the Capacitor starter, run from mobile/:
+  npm run sync-web
+  npm install
+  npx cap sync
+
+Do not deploy real student data until Firebase Authentication, Database and Storage rules have
+been reviewed and tested in the target Firebase project.

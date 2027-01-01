@@ -20,6 +20,18 @@
     .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; }
     input, select, textarea { border: 1px solid #cbd5e1; border-radius: 10px; padding: 9px 12px; width: 100%; font-size: 13px; }
     input[type="checkbox"] { width: auto; accent-color: #4338ca; }
+  
+    /* School Axis responsive baseline */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { max-width: 100%; overflow-x: hidden; }
+    img, svg, video, canvas { max-width: 100%; }
+    input, select, textarea, button { max-width: 100%; min-width: 0; }
+    .overflow-x-auto { max-width: 100%; overscroll-behavior-x: contain; }
+    table { max-width: 100%; }
+    @media (max-width: 640px) {
+      .card { min-width: 0; }
+      pre, code { overflow-wrap: anywhere; }
+    }
   </style>
 </head>
 <body class="min-h-screen">
@@ -31,62 +43,64 @@
         <img src="./icon-192.webp" alt="School Axis — Go Digital" class="w-16 h-16 rounded-2xl mx-auto mb-3 shadow-md" />
         <h1 class="text-2xl font-bold text-slate-900">School Axis</h1>
         <p class="text-teal-700 text-xs font-bold tracking-[0.22em] mt-1">GO DIGITAL</p>
-        <p class="text-slate-500 text-xs mt-1">Principal • Teacher • Student • Parent • Staff Login</p>
+        <p class="text-slate-500 text-xs mt-1">One school-registered Gmail · connected classes · one workspace</p>
       </div>
       <div id="authOptions">
-      <div data-language-picker class="mb-4 p-3 rounded-xl bg-slate-50 border" data-compact="false"></div>
+        <div data-language-picker class="mb-4 p-3 rounded-xl bg-slate-50 border" data-compact="false"></div>
+        <div class="space-y-3.5">
+          <section class="rounded-xl border border-indigo-200 bg-indigo-50/60 p-4 space-y-2.5">
+            <h2 class="text-sm font-bold text-slate-800">Sign in with School Gmail</h2>
+            <p class="text-[11px] leading-5 text-slate-600">Enter the Gmail address added to your school account by the Principal and the password you set from the email link. After sign-in, your assigned classes will appear. Select a class to open the app.</p>
+            <label class="text-xs font-semibold text-slate-600 block" for="familyEmail">School-registered Gmail address</label>
+            <input type="email" id="familyEmail" autocomplete="username" placeholder="yourname@gmail.com" />
+            <label class="text-xs font-semibold text-slate-600 block" for="familyPassword">Password</label>
+            <input type="password" id="familyPassword" autocomplete="current-password" placeholder="Enter your password" />
+            <label class="flex items-center gap-2 text-xs text-slate-700"><input id="rememberMe" type="checkbox" checked class="w-auto" /> Keep me signed in on this device</label>
+            <button type="button" id="familyEmailLoginBtn" class="w-full bg-indigo-700 hover:bg-indigo-800 text-white font-semibold py-2.5 rounded-xl">Sign in with Gmail</button>
+            <button type="button" id="familyForgotPasswordBtn" class="w-full text-xs font-semibold text-indigo-700 underline">Forgot password? Send reset link to Gmail</button>
+          </section>
+          <button type="button" id="moreSignInBtn" aria-expanded="false" aria-controls="moreSignInPanel" class="w-full flex items-center justify-between rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50">
+            <span><i class="fa-solid fa-ellipsis mr-2 text-indigo-600"></i>More options · Demo</span>
+            <i id="moreSignInChevron" class="fa-solid fa-chevron-down text-xs" aria-hidden="true"></i>
+          </button>
+          <div id="moreSignInPanel" class="hidden space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-3">
+            <p class="text-xs text-slate-600">Use Demo Mode to test the app with sample data. Parents can also create a Family account here if the school has linked their Gmail to a student.</p>
+            <label class="text-xs font-semibold text-slate-600 block" for="familyParentName">Parent / Guardian name</label>
+            <input type="text" id="familyParentName" autocomplete="name" placeholder="Your full name" />
+            <button type="button" id="familyEmailRegisterBtn" class="w-full border border-indigo-300 bg-white text-indigo-800 font-semibold py-2 rounded-xl text-xs">Parent: Create Family Account</button>
+            <div class="border-t pt-3 space-y-2">
+              <p class="text-xs font-bold text-slate-700">Temporary Demo Mode</p>
+              <p class="text-[11px] text-slate-600">Open a sample class without connecting to live school data. Changes are disabled in Demo Mode.</p>
+              <select id="demoClassSelect" aria-label="Choose demo class" class="w-full"><option value="5-A">Demo Class 5-A</option><option value="6-B">Demo Class 6-B</option></select>
+              <button type="button" id="demoModeLoginBtn" class="w-full bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold py-2.5 rounded-xl">Try Demo Mode (Sample Only)</button>
+            </div>
+          </div>
+          <p id="authMessage" class="text-xs text-slate-600" aria-live="polite"></p>
+        </div>
+        <a id="dealerContact" class="hidden block mt-4 text-center text-xs font-semibold text-indigo-700 underline" href="#">Contact Dealer</a>
+      </div>
 
-      <div class="space-y-3.5">
-        <section class="rounded-xl border border-indigo-200 bg-indigo-50/60 p-3 space-y-2">
-          <h2 class="text-sm font-bold text-slate-800">Parent / Family Login</h2>
-          <p class="text-[11px] leading-5 text-slate-600">Use one verified parent email to see every child linked by the school, including siblings in different classes or schools.</p>
-          <label class="text-xs font-semibold text-slate-600 block">Parent / Guardian name (for new accounts)</label>
-          <input type="text" id="familyParentName" autocomplete="name" placeholder="Your full name" />
-          <label class="text-xs font-semibold text-slate-600 block">Email address</label>
-          <input type="email" id="familyEmail" autocomplete="email" placeholder="parent@example.com" />
-          <label class="text-xs font-semibold text-slate-600 block">Password</label>
-          <input type="password" id="familyPassword" autocomplete="current-password" placeholder="Enter your School Axis password" />
-          <label class="flex items-center gap-2 text-xs text-slate-700"><input id="rememberMe" type="checkbox" checked class="w-auto" /> Keep me signed in on this device</label>
-          <button type="button" id="familyEmailLoginBtn" class="w-full bg-indigo-700 hover:bg-indigo-800 text-white font-semibold py-2.5 rounded-xl">Login with Email</button>
-          <button type="button" id="familyEmailRegisterBtn" class="w-full border border-indigo-300 bg-white text-indigo-800 font-semibold py-2 rounded-xl text-xs">Create Parent Account</button>
-          <button type="button" id="familyForgotPasswordBtn" class="w-full text-xs font-semibold text-indigo-700 underline">Forgot password? Send reset email</button>
-          <p class="text-[10px] text-slate-500">The school must enter this same address in the Parent Email field for each child.</p>
-        </section>
-        <section class="rounded-xl border border-slate-200 p-3 space-y-2">
-          <h2 class="text-sm font-bold text-slate-800">Login with Username & Password</h2>
-          <label class="text-xs font-semibold text-slate-600 block">Username / Login ID</label>
-          <input type="text" id="loginUsername" autocomplete="username" placeholder="Enter your Login ID" />
-          <label class="text-xs font-semibold text-slate-600 block">Password</label>
-          <input type="password" id="loginPassword" autocomplete="current-password" placeholder="Enter your password" />
-          <button type="button" id="passwordLoginBtn" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 rounded-xl">Login</button>
-          <button type="button" id="forgotPasswordBtn" class="w-full text-xs font-semibold text-indigo-700 underline">Forgot password? Reset with mobile OTP</button>
-        </section>
-        <div class="flex items-center gap-2 text-[11px] text-slate-400"><span class="h-px bg-slate-200 flex-1"></span><span>OR LOGIN WITH MOBILE OTP</span><span class="h-px bg-slate-200 flex-1"></span></div>
-        <div>
-          <label class="text-xs font-semibold text-slate-600 block mb-1">Registered mobile number</label>
-          <input type="tel" id="loginPhone" inputmode="tel" autocomplete="tel" placeholder="10-digit mobile number" required />
+      <section id="authProgress" class="hidden mt-4 rounded-xl border border-indigo-200 bg-indigo-50 p-4 space-y-3" role="status" aria-live="polite" aria-atomic="true">
+        <div class="flex items-start gap-3">
+          <span id="authProgressSpinner" class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 border-indigo-200 border-t-indigo-700 animate-spin" aria-hidden="true"></span>
+          <div class="min-w-0 flex-1">
+            <p id="authProgressTitle" class="text-sm font-bold text-indigo-950">Please wait…</p>
+            <p id="authProgressDetail" class="mt-1 text-xs text-indigo-800">Connecting securely.</p>
+          </div>
         </div>
-        <button type="button" id="sendOtpBtn" class="w-full bg-slate-700 hover:bg-slate-800 text-white font-semibold py-2.5 rounded-xl transition">Send OTP</button>
-        <div id="recaptcha-container" class="flex justify-center"></div>
-        <div id="otpSection" class="hidden space-y-2">
-          <label class="text-xs font-semibold text-slate-600 block mb-1">6-digit verification code</label>
-          <input type="text" id="verifyOtp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="Enter OTP" />
-          <button type="button" id="verifyOtpBtn" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-xl">Verify OTP & Continue</button>
+        <div class="h-2 w-full overflow-hidden rounded-full bg-indigo-100" role="progressbar" aria-label="Sign-in progress" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0">
+          <div id="authProgressBar" class="h-full rounded-full bg-indigo-600 transition-all duration-300" style="width:0%"></div>
         </div>
-        <div id="resetPasswordSection" class="hidden rounded-xl border border-amber-300 bg-amber-50 p-3 space-y-2">
-          <h3 class="font-bold text-sm text-slate-800">Set / Reset Password</h3>
-          <p class="text-xs text-slate-600">Your mobile OTP is verified. Choose a new password with at least 8 characters, including letters and numbers.</p>
-          <input type="password" id="newLoginPassword" autocomplete="new-password" placeholder="New password (8+ characters)" />
-          <input type="password" id="confirmLoginPassword" autocomplete="new-password" placeholder="Confirm new password" />
-          <button type="button" id="saveNewPasswordBtn" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-xl">Save Password & Login</button>
-        </div>
-        <p id="authMessage" class="text-xs text-slate-500" aria-live="polite"></p>
-      </div>
-      <a id="dealerContact" class="hidden block mt-4 text-center text-xs font-semibold text-indigo-700 underline" href="#">Contact Dealer</a>
-      </div>
+        <ol class="grid grid-cols-2 gap-2 text-[11px] text-indigo-800">
+          <li data-auth-step="1" class="rounded-lg bg-white/80 p-2">1. Connect securely</li>
+          <li data-auth-step="2" class="rounded-lg bg-white/50 p-2">2. Verify identity</li>
+          <li data-auth-step="3" class="rounded-lg bg-white/50 p-2">3. Load account</li>
+          <li data-auth-step="4" class="rounded-lg bg-white/50 p-2">4. Open portal</li>
+        </ol>
+      </section>
 
       <section id="emailVerifySection" class="hidden mt-4 rounded-xl border border-amber-300 bg-amber-50 p-4 space-y-3">
-        <h2 class="font-bold text-sm text-slate-900">Verify your parent email</h2>
+        <h2 class="font-bold text-sm text-slate-900">Verify your Gmail</h2>
         <p id="emailVerifyMessage" class="text-xs text-slate-700 leading-5">A verification link has been sent to your email. Verify it, then return here.</p>
         <button id="checkEmailVerifiedBtn" type="button" class="w-full bg-emerald-600 text-white font-semibold py-2.5 rounded-xl">I have verified my email</button>
         <button id="resendEmailVerificationBtn" type="button" class="w-full border border-amber-400 bg-white text-amber-900 font-semibold py-2 rounded-xl text-xs">Resend verification email</button>
@@ -101,7 +115,21 @@
         <button id="familyPickerSignOutBtn" type="button" class="w-full border border-slate-300 text-slate-700 font-semibold py-2 rounded-xl text-xs">Sign out</button>
       </section>
 
-      <p class="mt-4 text-center text-xs text-slate-500">Stay signed in works on this device while browser/app data remains. After uninstalling or clearing app data, sign in again with the same email to restore your linked students.</p>
+      <section id="teacherClassPickerScreen" class="hidden mt-4 rounded-xl border border-indigo-200 bg-white p-4 space-y-3">
+        <div><h2 class="font-bold text-base text-slate-900">Your Connected Classes</h2><p id="teacherAccountEmail" class="text-xs text-slate-500 mt-1"></p><p class="text-[11px] text-slate-500 mt-1">Select one assigned class to open the app. You can switch classes later from the top bar.</p></div>
+        <p id="teacherClassCount" class="text-sm font-bold text-indigo-800" aria-live="polite">Finding your assigned classes…</p>
+        <div id="teacherClassList" class="space-y-2"></div>
+        <p id="teacherClassMessage" class="text-xs text-slate-600" aria-live="polite"></p>
+        <div class="border-t pt-3 space-y-2">
+          <p class="text-xs font-bold text-slate-700">Temporary Demo Mode</p>
+          <p class="text-[11px] text-slate-500">Check the portal using sample data. Demo Mode does not read or change live school records.</p>
+          <select id="teacherDemoClassSelect" class="w-full"><option value="5-A">Demo Class 5-A</option><option value="6-B">Demo Class 6-B</option></select>
+          <button type="button" id="teacherDemoModeBtn" class="w-full bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold py-2.5 rounded-xl">Open Demo Class (Sample Only)</button>
+        </div>
+        <button id="teacherClassSignOutBtn" type="button" class="w-full border border-slate-300 text-slate-700 font-semibold py-2 rounded-xl text-xs">Sign out</button>
+      </section>
+
+      <p class="mt-4 text-center text-xs text-slate-500">Stay signed in works on this device while browser/app data remains. After app data is cleared or the app is reinstalled, sign in again with the same Gmail account.</p>
     </div>
   </div>
 
@@ -118,6 +146,7 @@
       </div>
       <div data-language-picker class="min-w-28" data-compact="true"></div>
       <button id="switchChildBtn" type="button" onclick="window.switchFamilyChild && window.switchFamilyChild()" class="hidden bg-teal-500/20 hover:bg-teal-500/30 border border-teal-300/30 px-3 py-1.5 rounded-xl text-xs font-semibold">Switch Child</button>
+      <button id="switchClassBtn" type="button" onclick="window.switchTeacherClass && window.switchTeacherClass()" class="hidden bg-teal-500/20 hover:bg-teal-500/30 border border-teal-300/30 px-3 py-1.5 rounded-xl text-xs font-semibold">Switch Class</button>
       <button onclick="logoutPortal()" class="bg-white/15 hover:bg-white/25 px-3.5 py-1.5 rounded-xl text-xs font-semibold">
         Logout
       </button>
@@ -137,6 +166,8 @@
       <button id="schoolStoreNav" onclick="showTab('store')" class="hidden px-3 py-2 rounded-xl hover:bg-slate-100">School Store</button>
       <button onclick="showTab('settings')" class="px-3 py-2 rounded-xl hover:bg-slate-100">Settings</button>
     </nav>
+
+    <div id="demoModeBanner" class="hidden mx-4 mt-3 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs font-semibold text-amber-900" role="status">DEMO MODE — Sample data only. Live school records are not read or changed.</div>
 
     <main class="p-4 sm:p-6 max-w-5xl mx-auto w-full flex-1 space-y-4">
       <section id="tab-overview" class="tab-section">
@@ -254,13 +285,12 @@
           </div>
         </div>
         <section id="principalTeacherManagement" class="hidden card p-5 mt-4 space-y-3">
-          <div><h3 class="font-bold">Manage Teacher Accounts</h3><p class="text-xs text-slate-500">Principal can add, deactivate or reactivate teacher accounts and assign class/divisions (comma-separated, e.g. 5-A, 6-B). Assigned Class Teachers can complete six-month student profile updates.</p></div>
-          <form id="principalTeacherForm" class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+          <div><h3 class="font-bold">Manage Teacher Accounts</h3><p class="text-xs text-slate-500">Principal adds the teacher Gmail and assigns one or more classes (comma-separated, e.g. 5-A, 6-B). A password setup link is sent to that Gmail. The teacher signs in with that Gmail and password, then selects a connected class.</p></div>
+          <form id="principalTeacherForm" class="grid grid-cols-1 sm:grid-cols-3 gap-2">
             <input id="principalTeacherName" placeholder="Teacher full name" required />
-            <input id="principalTeacherLogin" placeholder="Employee / Login ID" required />
-            <input id="principalTeacherPhone" type="tel" inputmode="tel" placeholder="Registered mobile number" required />
-            <input id="principalTeacherClasses" placeholder="Class Teacher for (e.g. 5-A, 6-B)" />
-            <button type="submit" class="sm:col-span-4 bg-emerald-600 text-white px-4 py-2 rounded-lg text-xs font-semibold">Add Teacher</button>
+            <input id="principalTeacherEmail" type="email" autocomplete="email" placeholder="Teacher Gmail (teacher@gmail.com)" required />
+            <input id="principalTeacherClasses" placeholder="Assigned classes (e.g. 5-A, 6-B)" required />
+            <button type="submit" class="sm:col-span-3 bg-emerald-600 text-white px-4 py-2 rounded-lg text-xs font-semibold">Add Teacher & Send Password Setup Email</button>
           </form>
           <p id="principalTeacherMessage" class="text-xs" aria-live="polite"></p>
           <div id="principalTeacherList" class="space-y-2 text-xs"></div>
@@ -279,7 +309,7 @@
           <div id="idSearchResults" class="space-y-2"></div>
           <div id="idScanResult" class="hidden rounded-xl border bg-indigo-50 p-3 text-sm"></div>
         </div>
-        <div class="card p-5 space-y-3">
+        <div id="sixMonthUpdatePanel" class="card p-5 space-y-3">
           <div><h3 class="font-bold">Six-Month Student Profile Update</h3><p class="text-xs text-slate-600">The Principal and assigned Class Teacher must update height, weight and photo every six calendar months. Overdue students appear here.</p></div>
           <button id="loadDueProfilesBtn" class="bg-amber-600 text-white px-4 py-2 rounded-lg text-xs font-semibold">Load Due Student Profiles</button>
           <p id="profileUpdateMessage" class="text-xs text-slate-600" aria-live="polite"></p>
@@ -477,6 +507,8 @@
     window.completePortalLogin = function(account, refreshed = false) {
       currentAccount = account;
       window.SchoolAxisAccount = account;
+      window.SchoolAxisDemoMode = account.demoMode === true;
+      window.SchoolAxisSelectedClass = account.selectedClassDiv || '';
       window.dispatchEvent(new CustomEvent("schoolaxis:account", { detail: account }));
       currentSchool = account.school || { id: account.schoolId, name: "School Axis School", status: "Active" };
       currentUser = { role: ({principal:"Principal",teacher:"Teacher",student:"Student",parent:"Parent / Guardian",accountant:"Accountant",clerk:"Clerk",librarian:"Librarian",driver:"Driver"})[account.role] || account.role, name: account.name || "User", id: account.loginId || account.uid };
@@ -484,8 +516,12 @@
       document.getElementById("portalApp").classList.remove("hidden");
       document.getElementById("headerSchoolName").textContent = `${currentSchool.name} (${currentSchool.id})`;
       const childLabel = account.child?.studentName ? ` | ${account.child.studentName} · ${account.child.classDiv || "Class not set"}` : "";
-      document.getElementById("headerUserInfo").textContent = `${currentUser.name} | ${currentUser.role}${childLabel}`;
+      const classLabel = account.role === 'teacher' && account.selectedClassDiv ? ` | Class ${account.selectedClassDiv}` : '';
+      const modeLabel = window.SchoolAxisDemoMode ? ' | DEMO MODE' : '';
+      document.getElementById("headerUserInfo").textContent = `${currentUser.name} | ${currentUser.role}${classLabel}${childLabel}${modeLabel}`;
       document.getElementById("switchChildBtn")?.classList.toggle("hidden", !(account.role === "parent" && account.familyAccount));
+      document.getElementById("switchClassBtn")?.classList.toggle("hidden", account.role !== 'teacher');
+      document.getElementById("demoModeBanner")?.classList.toggle('hidden', !window.SchoolAxisDemoMode);
       document.getElementById("roleBadge").textContent = currentUser.role;
       const isStaff = currentUser.role === "Teacher" || currentUser.role === "Principal";
       document.getElementById("mcqTeacherBox").classList.toggle("hidden", !isStaff);
@@ -498,6 +534,9 @@
     async function logoutPortal() {
       try { await window.portalSignOut?.(); } catch (error) { console.warn(error); }
       currentAccount = null; currentUser = null; currentSchool = null;
+      window.SchoolAxisDemoMode = false; window.SchoolAxisSelectedClass = '';
+      document.getElementById("demoModeBanner")?.classList.add('hidden');
+      document.getElementById("switchClassBtn")?.classList.add('hidden');
       document.getElementById("portalApp").classList.add("hidden");
       document.getElementById("loginScreen").classList.remove("hidden");
       document.getElementById("verifyOtp").value = "";

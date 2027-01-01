@@ -3,7 +3,16 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#102c53"><title>Online Admission | School Axis</title>
 <script src="https://cdn.tailwindcss.com"></script>
-<style>body{font-family:system-ui,sans-serif;background:#f3f7fc;color:#172b45}.hero{background:linear-gradient(130deg,#092343,#145a84)}</style>
+<style>body{font-family:system-ui,sans-serif;background:#f3f7fc;color:#172b45}.hero{background:linear-gradient(130deg,#092343,#145a84)}
+    /* School Axis responsive baseline */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { max-width: 100%; overflow-x: hidden; }
+    img, svg, video, canvas { max-width: 100%; }
+    input, select, textarea, button { max-width: 100%; min-width: 0; }
+    .overflow-x-auto { max-width: 100%; overscroll-behavior-x: contain; }
+    table { max-width: 100%; }
+    @media (max-width: 640px) { .card { min-width: 0; } pre, code { overflow-wrap: anywhere; } }
+  </style>
 </head>
 <body>
 <header class="hero text-white p-5"><div class="max-w-3xl mx-auto flex items-center gap-3"><img src="./school-axis-logo.webp" alt="School Axis" class="w-14 h-14 object-contain rounded-xl bg-white p-1"><div><h1 id="schoolName" class="text-xl font-bold">Online Admission</h1><p class="text-teal-300 text-[10px] font-bold tracking-[.24em]">SCHOOL AXIS · GO DIGITAL</p></div></div></header>

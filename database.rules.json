@@ -1,78 +1,56 @@
 {
   "rules": {
+    ".read": false,
+    ".write": false,
     "schools": {
       "$schoolId": {
-        "profile": {
-          ".read": "auth != null && (auth.token.role === 'super_admin' || (auth.token.schoolId === $schoolId && (auth.token.role === 'principal' || auth.token.role === 'teacher' || auth.token.role === 'student' || auth.token.role === 'parent' || auth.token.role === 'accountant' || auth.token.role === 'clerk' || auth.token.role === 'librarian' || auth.token.role === 'driver'))) ",
-          ".write": "auth != null && (auth.token.role === 'super_admin' || (auth.token.schoolId === $schoolId && auth.token.role === 'principal'))"
+        "modules": {
+          "$collection": {
+            ".indexOn": [
+              "classDiv",
+              "classDivLower",
+              "date",
+              "dueDate",
+              "followUpAt",
+              "grNoLower",
+              "month",
+              "paidAt",
+              "physicalProfileNextDueAt",
+              "studentNameLower",
+              "updatedAt",
+              "busRouteId",
+              "routeId",
+              "rfidUid",
+              "studentUid"
+            ]
+          }
         },
         "users": {
-          "$uid": {
-            ".read": "auth != null && (auth.token.role === 'super_admin' || (auth.token.schoolId === $schoolId && (auth.token.role === 'principal' || auth.uid === $uid)))",
-            ".write": false
+          ".indexOn": [
+            "updatedAt"
+          ]
+        },
+        "store": {
+          "orders": {
+            ".indexOn": [
+              "createdAt",
+              "requesterUid"
+            ]
           }
-        },
-        "students": {
-          "$uid": {
-            ".read": "auth != null && (auth.token.role === 'super_admin' || (auth.token.schoolId === $schoolId && (auth.token.role === 'principal' || auth.uid === $uid)))",
-            ".write": false
-          }
-        },
-        "teachers": {
-          "$uid": {
-            ".read": "auth != null && (auth.token.role === 'super_admin' || (auth.token.schoolId === $schoolId && (auth.token.role === 'principal' || auth.uid === $uid)))",
-            ".write": false
-          }
-        },
-        "attendance": {
-          ".read": false,
-          ".write": false
-        },
-        "notices": {
-          ".read": false,
-          ".write": false
-        },
-        "fees": {
-          ".read": false,
-          ".write": false
-        },
-        "rules": {
-          ".read": "auth != null && (auth.token.role === 'super_admin' || auth.token.schoolId === $schoolId)",
-          ".write": "auth != null && (auth.token.role === 'super_admin' || (auth.token.schoolId === $schoolId && auth.token.role === 'principal'))"
-        },
-        "chats": {
-          ".read": false,
-          ".write": false
-        },
-        "modules": {
-          ".read": false,
-          ".write": false
-        },
-        "idCardTokens": {
-          ".indexOn": ["studentRecordId"]
-        },
-        "auditLog": {
-          ".read": false,
-          ".write": false
         }
       }
     },
-    "paymentOrders": {
-      ".read": false,
-      ".write": false
-    },
     "systemConfig": {
-      ".read": false,
-      ".write": false,
+      "schoolDirectory": {
+        ".indexOn": [
+          "name"
+        ]
+      },
       "loginIds": {
         ".indexOn": [
           "uid"
         ]
       }
-    },
-    "publicRateLimits": {
-      ".read": false,
-      ".write": false
     }
   }
 }

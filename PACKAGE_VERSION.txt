@@ -1,5 +1,5 @@
 School Axis ERP — GO DIGITAL
-Package: Family Login + Student ID Card / QR + Six-Month Profile Update + School Store
+Package: Family Login + Student ID Card / QR + Six-Month Profile Update + School Store — Bug Checked
 Default UI language: English
 Firebase Functions runtime: Node.js 22
 firebase-admin: ^14.7.0
@@ -10,4 +10,4 @@ New dedicated services: revocable student QR cards; staff QR lookup; name/class 
 Store default state: CLOSED (Principal/Clerk/Librarian must open it)
 Build date: 2026-12-31
 Validation: source syntax, JSON, HTML links/IDs, mobile asset sync and ZIP integrity; no live Firebase, camera, hardware or production tests
-Latest validation: JavaScript syntax; Functions package check; JSON parse; HTML duplicate-ID/local-reference checks; frontend callable-to-backend export mapping; mobile sync; ZIP integrity. Live Firebase/browser/camera/hardware tests not performed.
+Latest validation: JavaScript syntax; Functions package check; JSON parse; HTML duplicate-ID/local-reference checks; frontend callable-to-backend export mapping; mobile asset sync; service worker cache bumped to v20; ZIP integrity. Live Firebase/browser/camera/hardware tests not performed.

@@ -1,9 +1,18 @@
 # School Axis — Super Admin, Razorpay आणि OTP सेटअप
 
-## Login / Password
-- Principal, Teacher, Student, Parent, Accountant, Clerk, Librarian, Driver आणि Super Admin सर्वजण registered mobile number वर OTP घेऊन login करतात.
-- या प्रणालीत password साठवला जात नाही. त्यामुळे जुना password कोणालाही, Super Admin लाही, पाहता येत नाही. Account recovery registered mobile OTP ने होते.
-- Super Admin accounts enable/disable करू शकतो आणि active sessions revoke करू शकतो. OTP कोणालाही सांगू नका.
+## School Portal Login / Password
+- Principal, Class Teacher, Student, Accountant, Clerk, Librarian आणि Driver हे School Portal मध्ये शाळेने नोंदवलेल्या Gmail + Password ने login करतात.
+- Principal चे Gmail Super Admin च्या Add / Edit School form मधून जोडले जाते. नवीन/पासवर्ड नसलेल्या Principal account ला password setup/reset link पाठवला जातो.
+- Class Teacher चे Gmail Principal `Manage Teacher Accounts` मधून जोडतो आणि एक किंवा अधिक classes assign करतो. Login नंतर connected classes व student count दिसतात; `Open Class` आणि `Switch Class` वापरता येतात.
+- Student/Accountant/Clerk/Librarian/Driver चे Gmail Super Admin `Create Student / Staff Gmail Login` मधून नोंदवतो. Teacher साठी हा generic form वापरू नका; Teacher ला Principal ने class assignment सह जोडावे.
+- Parent स्वतः Gmail + Password account `More options → Create Parent Account` मधून तयार करतो. शाळेने प्रत्येक मुलाच्या Student Profile मध्ये हाच Parent Email नोंदवणे आवश्यक आहे; एका Gmail ला अनेक मुले जोडता येतात.
+- `Forgot password?` वापरल्यास reset link संबंधित Gmail वर पाठवली जाते. Firebase Authentication password verification सांभाळते; Super Admin ला जुना password दिसत नाही.
+- Login screen आणि connected class picker मध्ये Temporary Demo Mode आहे. Demo Mode sample data-only आणि read-only आहे; कोणताही live data बदलत नाही.
+
+## Super Admin owner login / recovery
+- Super Admin portal हे School Portal पासून वेगळे आहे: `/super-admin.html`.
+- Owner username/password किंवा configured owner Phone OTP recovery वापरू शकतो. Owner claim server-side provision केला पाहिजे.
+- Principal/Teacher/Student passwords कधीही Super Admin ला दिसत नाहीत; reset link पाठवता येते पण जुना password वाचता येत नाही.
 
 ## Super Admin portal उघडणे
 1. Deploy नंतर `https://YOUR-DOMAIN/super-admin.html` उघडा.
@@ -24,7 +33,7 @@ GOOGLE_APPLICATION_CREDENTIALS="/ABSOLUTE/PATH/serviceAccount.json" node set-sup
 5. Owner ने logout करून पुन्हा OTP login करावा.
 
 ### Super Admin मधून School management
-- School form मधून School ID, School name, Principal name/mobile, contact details, website, address, divisions, expiry आणि status सेव्ह करा.
+- School form मधून School ID, School name, Principal name, Principal Gmail, mobile/contact details, website, address, divisions, expiry आणि status सेव्ह करा. नवीन Principal account साठी password setup/reset link पाठवला जातो.
 - `View School` क्लिक केल्यावर profile, users, module record counts आणि module data दिसेल.
 - Profile JSON editor मधून school profile update करा.
 - Module dropdown मधून कोणतीही collection निवडा; नवीन record तयार करा किंवा record Edit/Delete करा.
@@ -34,7 +43,7 @@ GOOGLE_APPLICATION_CREDENTIALS="/ABSOLUTE/PATH/serviceAccount.json" node set-sup
 - Principal/Teacher/Student/Parent इत्यादींचे passwords कधीही दिसत नाहीत, कारण passwords अस्तित्वातच नाहीत.
 
 ### Principal कडून Teacher accounts
-School Portal मध्ये Principal OTP login → ERP Modules खाली `Manage Teacher Accounts` panel → नाव, Employee/Login ID आणि mobile number → Add Teacher. Teacher ला नंतर स्वतःच्या mobile वर OTP मिळेल. Principal account मधून Teacher Deactivate/Activate करता येतो; Deactivate केल्यावर त्याचा login बंद होतो.
+School Portal मध्ये Principal Gmail + Password ने login → ERP Modules खाली `Manage Teacher Accounts` panel → Teacher नाव, Gmail आणि comma-separated classes (उदा. 5-A, 6-B) → Add Teacher. Teacher च्या Gmail वर password setup/reset link पाठवली जाते. Teacher त्याच Gmail + Password ने login करून वर्ग निवडतो. Principal account मधून Teacher Deactivate/Activate करता येतो; Deactivate केल्यावर login बंद होतो.
 
 ## Razorpay सेटअप
 1. Razorpay Dashboard मधून Key ID घ्या. सुरुवातीला Test Mode वापरा.

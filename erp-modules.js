@@ -1,6 +1,7 @@
 import { app, auth, functions } from './firebase-init.js';
 import { httpsCallable } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-functions.js';
 import { getStorage, ref as storageRef, uploadBytes, getDownloadURL } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-storage.js';
+import { sendPasswordResetEmail } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
 
 const storage = getStorage(app);
 const api = Object.fromEntries([
@@ -10,6 +11,7 @@ const api = Object.fromEntries([
 ].map(name => [name, httpsCallable(functions, name)]));
 const $ = (id) => document.getElementById(id);
 let account = null, selectedModule = null, selectedRecord = null, records = [];
+let savingRecord = false;
 
 const MODULES = [
   { group:'Admission & Student Lifecycle', icon:'fa-user-graduate', name:'Enquiry CRM', collection:'admissionInquiries', description:'Record admission enquiries, follow-up dates, source and status.', read:['principal','clerk'], write:['principal','clerk'], fields:[
@@ -82,7 +84,7 @@ function notify(message, bad=false) {
   box.className='text-xs p-3 rounded-lg border '+(bad?'bg-rose-50 border-rose-200 text-rose-800':'bg-emerald-50 border-emerald-200 text-emerald-800');
 }
 function canRead(module){ return !!account && module.read.includes(account.role); }
-function canWrite(module){ return !!account && module.write.includes(account.role); }
+function canWrite(module){ return !!account && !window.SchoolAxisDemoMode && module.write.includes(account.role); }
 function create(tag, cls, text){ const node=document.createElement(tag); if(cls) node.className=cls; if(text!==undefined) node.textContent=String(text); return node; }
 function renderCards(){
   const root=$('erpModuleCards'); if(!root) return; root.replaceChildren();
@@ -104,7 +106,7 @@ function fieldElement(field, value=''){
   let input;
   if(type==='textarea'){ input=create('textarea','min-h-20'); input.rows=3; }
   else if(type==='select'){ input=create('select'); input.append(new Option('Select...', '')); for(const opt of options) input.append(new Option(opt,opt)); }
-  else { input=create('input'); input.type=type==='file'?'file':type; if(type==='file') input.accept='image/*,application/pdf'; if(type==='number') input.step='any'; }
+  else { input=create('input'); input.type=type==='file'?'file':type; if(type==='file') input.accept='image/*,application/pdf'; if(type==='number') { input.step='0.01'; input.min='0'; input.inputMode='decimal'; } }
   input.name=key; input.id='erpField_'+key; if(required) input.required=true;
   if(type!=='file' && value!==undefined && value!==null) input.value=(key==='active' && typeof value==='boolean')?(value?'Yes':'No'):String(value);
   wrap.append(input); return wrap;
@@ -138,13 +140,29 @@ function cardForRecord(module, row){
   if(actions.childNodes.length) card.append(actions);
   return card;
 }
+function demoRecordsFor(collection){
+  const cls=window.SchoolAxisSelectedClass || '5-A';
+  const seed={
+    studentProfiles:[{id:'demo-student-1',studentName:'Aarav Demo',classDiv:cls,rollNo:'01',grNo:'DEMO001',status:'Active'},{id:'demo-student-2',studentName:'Anaya Demo',classDiv:cls,rollNo:'02',grNo:'DEMO002',status:'Active'}],
+    attendance:[{id:'demo-att-1',studentName:'Aarav Demo',classDiv:cls,date:new Date().toISOString().slice(0,10),status:'Present'},{id:'demo-att-2',studentName:'Anaya Demo',classDiv:cls,date:new Date().toISOString().slice(0,10),status:'Absent'}],
+    homework:[{id:'demo-homework-1',title:'Mathematics practice',classDiv:cls,subject:'Mathematics',dueDate:new Date(Date.now()+86400000*2).toISOString().slice(0,10),status:'Demo'}],
+    quizzes:[{id:'demo-quiz-1',title:'Weekly Science Quiz',classDiv:cls,subject:'Science',status:'Demo'}],
+    timetables:[{id:'demo-time-1',classDiv:cls,day:'Monday',period:'1',subject:'English',startTime:'09:00',endTime:'09:40'}],
+    feeInvoices:[{id:'demo-invoice-1',studentName:'Aarav Demo',classDiv:cls,invoiceNo:'DEMO-001',amount:1200,paidAmount:500,dueAmount:700,status:'Demo'}],
+    inventoryItems:[{id:'demo-item-1',itemName:'Class Notebook',category:'Notebook',quantity:25,unit:'pcs',cost:40}],
+    libraryBooks:[{id:'demo-book-1',title:'Demo Science Textbook',author:'School Axis',availableCopies:8,copies:10}],
+    schoolRules:[{id:'demo-rule-1',title:'Demo Rule',category:'General',description:'This is sample data only.',appliesTo:'All',published:true}]
+  };
+  return (seed[collection] || [{id:'demo-record-1',title:`${collection} Demo Record`,classDiv:cls,status:'Sample only'}]).map(row=>({...row}));
+}
 async function loadRecords(){
   if(!selectedModule) return; const module=MODULES.find(m=>m.collection===selectedModule); if(!module) return;
   $('erpRecordsList').replaceChildren(create('p','text-xs text-slate-500','Loading records...'));
+  if(window.SchoolAxisDemoMode){ records=demoRecordsFor(module.collection); renderRecords(); notify('Demo Mode: sample records only. No live school data is being read or changed.'); return; }
   try{
-    const result=await api.schoolListRecords({collection:module.collection}); records=result.data.records||[];
+    const result=await api.schoolListRecords({collection:module.collection,classDiv:window.SchoolAxisSelectedClass || ''}); records=result.data.records||[];
     renderRecords();
-    if(result.data.limited) notify('Showing the latest 200 records. Refine the module or ask the administrator for an export.');
+    if(result.data.limited) notify('Showing the latest records. Refine the module or ask the administrator for an export.');
   }catch(error){ records=[]; $('erpRecordsList').replaceChildren(); notify(error.message||'Could not load records.',true); }
 }
 function renderRecords(){
@@ -228,32 +246,63 @@ function captureGps(){
 async function uploadFile(module, file){
   if(!file) return '';
   if(file.size>10*1024*1024) throw new Error('File must be smaller than 10 MB.');
-  if(!(file.type.startsWith('image/')||file.type==='application/pdf')) throw new Error('Only images and PDF files are allowed.');
+  if(!(['image/jpeg','image/png','image/webp'].includes(file.type)||file.type==='application/pdf')) throw new Error('Upload a JPG, PNG, WebP image or PDF file. SVG and other active formats are not allowed.');
   const uid=auth.currentUser?.uid; if(!uid) throw new Error('Please sign in again before uploading.');
   const area=['admissions'].includes(module.collection)?'admissions':(['websitePages','galleryItems'].includes(module.collection)?'website':'teaching');
   const path=`schools/${account.schoolId}/${area}/${uid}/${Date.now()}_${file.name.replace(/[^a-zA-Z0-9._-]/g,'_')}`;
   const snapshot=await uploadBytes(storageRef(storage,path),file,{contentType:file.type}); return await getDownloadURL(snapshot.ref);
 }
 async function saveRecord(event){
-  event.preventDefault(); const module=MODULES.find(m=>m.collection===selectedModule); if(!module||!canWrite(module)) return;
-  const form=$('erpRecordForm'), data={};
-  for(const f of module.fields){ const [key,,type]=f; const node=$('erpField_'+key); if(!node) continue;
-    if(type==='file'){ const file=node.files?.[0]; if(file){ notify('Uploading document securely...'); try{ const url=await uploadFile(module,file); data[key==='documentUpload'?'documentUrl':'attachmentUrl']=url; }catch(e){notify(e.message,true);return;} } continue; }
-    const val=node.value.trim(); if(type==='number'){ if(val!=='') data[key]=Number(val); } else if(type==='select' && (key==='published'||key==='active')){ data[key]=val==='true'||val==='Yes'; } else if(val!=='') data[key]=val;
+  event.preventDefault();
+  if (savingRecord) return;
+  const module=MODULES.find(m=>m.collection===selectedModule);
+  if(window.SchoolAxisDemoMode) return notify('Demo Mode is read-only. Switch to a connected live class to save records.',true);
+  if(!module||!canWrite(module)) return;
+  const form=$('erpRecordForm');
+  if (!form || !form.reportValidity()) return;
+  savingRecord = true;
+  const submitButton = form.querySelector('button[type="submit"],input[type="submit"]');
+  const originalButtonText = submitButton?.textContent || '';
+  if (submitButton) { submitButton.disabled = true; submitButton.textContent = 'Saving…'; }
+  const data={};
+  try {
+    for(const f of module.fields){
+      const [key,,type]=f; const node=$('erpField_'+key); if(!node) continue;
+      if(type==='file'){
+        const file=node.files?.[0];
+        if(file){ notify('Uploading document securely…'); const url=await uploadFile(module,file); data[key==='documentUpload'?'documentUrl':'attachmentUrl']=url; }
+        continue;
+      }
+      const val=String(node.value ?? '').trim();
+      if(type==='number'){
+        if(val!=='') { const n=Number(val); if(!Number.isFinite(n)||n<0) throw new Error(`${key} must be zero or a positive number.`); data[key]=n; }
+      } else if(type==='select' && (key==='published'||key==='active')) {
+        data[key]=val==='true'||val==='Yes';
+      } else if(val!=='') data[key]=val;
+    }
+    if(module.collection==='timetables'){
+      const collision=records.find(r=>r.id!==$('erpEditingId').value && r.day===data.day && (r.period===data.period || (data.teacherUid && r.teacherUid===data.teacherUid && r.startTime===data.startTime)));
+      if(collision) throw new Error('Possible timetable overlap: this class period or teacher is already assigned.');
+    }
+    const editingId=$('erpEditingId').value;
+    notify(editingId?'Updating record…':'Saving record…');
+    const result=editingId
+      ? await api.schoolUpdateRecord({collection:module.collection,recordId:editingId,record:{...(selectedRecord||{}),...data},classDiv:window.SchoolAxisSelectedClass||''})
+      : await api.schoolCreateRecord({collection:module.collection,record:data,classDiv:window.SchoolAxisSelectedClass||''});
+    notify(editingId?'Record updated successfully.':'Record saved successfully.');
+    form.reset(); $('erpEditingId').value=''; selectedRecord=null; $('erpFormTitle').textContent='Add '+module.name+' record';
+    await loadRecords();
+  } catch(error) { notify(error.message||'Could not save record.',true); }
+  finally {
+    savingRecord = false;
+    if (submitButton) { submitButton.disabled = false; submitButton.textContent = originalButtonText || 'Save'; }
   }
-  if(module.collection==='timetables'){
-    const collision=records.find(r=>r.id!==$('erpEditingId').value && r.day===data.day && (r.period===data.period || (data.teacherUid && r.teacherUid===data.teacherUid && r.startTime===data.startTime)));
-    if(collision) return notify('Possible timetable overlap: this class period or teacher is already assigned.',true);
-  }
-  const editingId=$('erpEditingId').value;
-  try{
-    const result=editingId?await api.schoolUpdateRecord({collection:module.collection,recordId:editingId,record:{...(selectedRecord||{}),...data}}):await api.schoolCreateRecord({collection:module.collection,record:data});
-    notify(editingId?'Record updated successfully.':'Record saved successfully.'); form.reset(); $('erpEditingId').value=''; selectedRecord=null; $('erpFormTitle').textContent='Add '+module.name+' record'; await loadRecords();
-  }catch(error){notify(error.message||'Could not save record.',true);}
 }
+
 async function deleteRecord(module,row){
+  if(window.SchoolAxisDemoMode) return notify('Demo Mode is read-only. Switch to a connected live class to delete records.',true);
   if(!confirm(`Delete this ${module.name} record? This cannot be undone.`)) return;
-  try{await api.schoolDeleteRecord({collection:module.collection,recordId:row.id});notify('Record deleted.');await loadRecords();}catch(e){notify(e.message||'Delete failed.',true);}
+  try{await api.schoolDeleteRecord({collection:module.collection,recordId:row.id,classDiv:window.SchoolAxisSelectedClass||''});notify('Record deleted.');await loadRecords();}catch(e){notify(e.message||'Delete failed.',true);}
 }
 async function loadRazorpay(){
   if(window.Razorpay) return;
@@ -279,16 +328,22 @@ function printRecord(module,row){
 async function loadTeachers(){
   if(account?.role!=='principal') return; const box=$('principalTeacherList'); if(!box) return; box.replaceChildren(create('p','text-slate-500','Loading teacher accounts...'));
   try{const {data}=await api.principalListTeachers();box.replaceChildren();if(!data.users.length){box.append(create('p','text-slate-500','No teachers added yet.'));return;}
-    data.users.forEach(u=>{const row=create('div','flex flex-wrap items-center justify-between gap-2 border rounded-lg p-3');row.append(create('span','font-semibold',`${u.name} · ${u.loginId} · ${u.phone}${u.classTeacherFor ? ' · Class: ' + u.classTeacherFor : ' · Class not assigned'}`));const b=create('button','px-3 py-1 rounded-lg text-xs font-semibold '+(u.active?'bg-rose-50 text-rose-700':'bg-emerald-50 text-emerald-700'),u.active?'Deactivate':'Activate');b.type='button';b.addEventListener('click',async()=>{try{await api.principalSetTeacherActive({uid:u.uid,active:!u.active});await loadTeachers();}catch(e){$('principalTeacherMessage').textContent=e.message;}});row.append(b);box.append(row);});
+    data.users.forEach(u=>{const row=create('div','flex flex-wrap items-center justify-between gap-2 border rounded-lg p-3');row.append(create('span','font-semibold',`${u.name} · ${u.email || 'No Gmail'}${u.classTeacherFor ? ' · Classes: ' + u.classTeacherFor : ' · Class not assigned'}`));const b=create('button','px-3 py-1 rounded-lg text-xs font-semibold '+(u.active?'bg-rose-50 text-rose-700':'bg-emerald-50 text-emerald-700'),u.active?'Deactivate':'Activate');b.type='button';b.addEventListener('click',async()=>{try{await api.principalSetTeacherActive({uid:u.uid,active:!u.active});await loadTeachers();}catch(e){$('principalTeacherMessage').textContent=e.message;}});row.append(b);box.append(row);});
   }catch(e){box.replaceChildren(create('p','text-rose-600',e.message||'Could not load teachers.'));}
 }
 async function addTeacher(e){
   e.preventDefault(); const message=$('principalTeacherMessage');
-  try{await api.principalCreateTeacher({name:$('principalTeacherName').value.trim(),loginId:$('principalTeacherLogin').value.trim(),phone:$('principalTeacherPhone').value.trim(),classTeacherFor:$('principalTeacherClasses').value.trim()});message.textContent='Teacher account created. They can sign in using mobile OTP.';$('principalTeacherForm').reset();await loadTeachers();}
-  catch(error){message.textContent=error.message||'Could not add teacher.';}
+  const email=$('principalTeacherEmail').value.trim().toLowerCase();
+  try{
+    if(!/^[a-z0-9._%+-]+@gmail\.com$/i.test(email)) throw new Error('Enter the teacher Gmail address (example: teacher@gmail.com).');
+    await api.principalCreateTeacher({name:$('principalTeacherName').value.trim(),email,classTeacherFor:$('principalTeacherClasses').value.trim()});
+    await sendPasswordResetEmail(auth,email);
+    message.textContent=`Teacher account created and a password setup link was sent to ${email}. They can sign in with this Gmail and the password they set.`;
+    $('principalTeacherForm').reset();await loadTeachers();
+  }catch(error){message.textContent=error.message||'Could not add teacher. If the account was created, use Forgot password to send the setup link.';}
 }
 async function loadDashboardSummary(){
-  if(!account || !['principal','accountant'].includes(account.role)) return;
+  if(!account || window.SchoolAxisDemoMode || !['principal','accountant'].includes(account.role)) return;
   try{
     const {data}=await api.schoolGetDashboardSummary();
     const money=v=>new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:0}).format(Number(v)||0);
@@ -301,7 +356,7 @@ async function loadDashboardSummary(){
 }
 function onAccount(event){
   account=event.detail; if(!account) return; renderCards(); loadDashboardSummary();
-  const manager=$('principalTeacherManagement'); if(manager){manager.classList.toggle('hidden',account.role!=='principal');if(account.role==='principal')loadTeachers();}
+  const manager=$('principalTeacherManagement'); if(manager){manager.classList.toggle('hidden',account.role!=='principal');if(account.role==='principal'&&!window.SchoolAxisDemoMode)loadTeachers();}
 }
 
 $('erpBackBtn')?.addEventListener('click',()=>{$('erpModuleWorkspace').classList.add('hidden');$('erpModuleCards').classList.remove('hidden');selectedModule=null;selectedRecord=null;});

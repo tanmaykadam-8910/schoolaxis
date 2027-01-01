@@ -8,7 +8,7 @@ service firebase.storage {
     }
     function safeUpload() {
       return request.resource != null && request.resource.size < 10 * 1024 * 1024 &&
-        (request.resource.contentType.matches('image/.*') || request.resource.contentType == 'application/pdf');
+        (request.resource.contentType.matches('image/(jpeg|png|webp)') || request.resource.contentType == 'application/pdf');
     }
     match /schools/{schoolId}/admissions/{uid}/{fileName} {
       allow read: if signedIn() && request.auth.token.schoolId == schoolId &&
@@ -17,9 +17,12 @@ service firebase.storage {
         (request.auth.uid == uid || request.auth.token.role in ['principal','clerk']) && safeUpload();
     }
     match /schools/{schoolId}/student-profile-photos/{studentRecordId}/{fileName} {
-      allow read: if signedIn() && request.auth.token.schoolId == schoolId && request.auth.token.role in ['principal','teacher','clerk'];
-      allow write: if schoolStaff(schoolId) && request.resource != null &&
-        request.resource.size < 5 * 1024 * 1024 && request.resource.contentType.matches('image/.*');
+      // Direct Storage reads are restricted to Principal/Clerk. Class Teachers obtain a
+      // 60-second signed read URL only after server-side class assignment verification.
+      allow read: if memberOf(schoolId) && request.auth.token.role in ['principal','clerk'];
+      allow write: if memberOf(schoolId) && request.auth.token.role in ['principal','clerk'] &&
+        request.resource != null && request.resource.size < 5 * 1024 * 1024 &&
+        request.resource.contentType.matches('image/(jpeg|png|webp)');
     }
     match /schools/{schoolId}/teaching/{allPaths=**} {
       allow read: if memberOf(schoolId);

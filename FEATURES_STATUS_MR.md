@@ -5,7 +5,10 @@
 ## भाषा, ब्रँडिंग आणि प्रवेश
 - School Axis / GO DIGITAL branding; default language English; language selector मध्ये भारताच्या आठव्या अनुसूचीतील २२ भाषा. भाषांतर अंशतः आहे; न अनुवादित मजकूर English/source मध्ये दिसतो.
 - Responsive PWA; Principal, Teacher, Student, Parent, Accountant, Clerk, Librarian आणि Driver roles.
-- Username + Password login, registered mobile OTP login आणि Forgot Password OTP reset. Password फक्त salted scrypt hash स्वरूपात server-side साठवला जातो; Super Admin लासुद्धा दिसत नाही.
+- School Portal login: शाळेने नोंदवलेला Gmail + Password. Principal, Teacher, Student, Accountant, Clerk, Librarian आणि Driver साठी Email/Password Firebase Authentication. Forgot Password Gmail reset link.
+- Class Teacher Gmail Principal जोडतो आणि एक किंवा अधिक वर्ग assign करतो. Login नंतर class count, student count, Open Class आणि Switch Class.
+- Parent स्वतः Gmail + Password Family Account तयार करतो; एकाच verified Gmail शी अनेक Student Profiles जोडता येतात.
+- Super Admin owner portal वेगळे आहे; owner recovery साठी Phone OTP व configured owner password पर्याय राहतात. जुने passwords कोणालाही दिसत नाहीत.
 - Super Admin साठी स्वतंत्र `super-admin.html`; custom claim आवश्यक.
 - Principal Teacher accounts add/deactivate/reactivate करू शकतो.
 - Super Admin → View School मधून school profile, users, module counts व records पाहणे/बदलणे/काढणे; बदल audit log मध्ये.
@@ -75,3 +78,31 @@
 - Height/weight/photo हे profile update data फक्त Principal/assigned Class Teacher workflow मध्ये वापरले जाते. Clerk QR lookup ला height/weight मिळत नाही. Student/Parent general profile response मधून physical measurements/photo path वगळले आहेत.
 - Student profile photos साठी Storage read principal/teacher/clerk same-school staff पर्यंत मर्यादित आहे.
 - Store orders फक्त Student/Teacher accounts करू शकतात. Server stock transaction व Store OPEN status दोन्ही तपासतो. CLOSED/OFFLINE असताना order record आणि stock decrement होत नाही.
+
+
+## Teacher Gmail + Connected Class Login (नवीन)
+- Login साठी Gmail + Password हा मुख्य पर्याय.
+- Principal Teacher Management मधून Teacher Gmail आणि comma-separated classes assign करतो.
+- Teacher ला email password setup/reset link पाठवला जातो.
+- Sign-in नंतर `teacherGetConnectedClasses` assigned classes व student counts परत करतो.
+- Teacher class निवडतो; Header मधील `Switch Class` वापरून दुसऱ्या assigned class मध्ये बदलतो.
+- Backend प्रत्येक module list/write, ID card, QR scan व six-month update साठी selected class server-side verify करतो.
+- More Options मधून read-only Demo Mode: sample classes 5-A/6-B, live Firebase records पासून वेगळा.
+- Demo Mode सुरू करताना live Firebase session sign out होते; writes, student private services, live attendance/GPS/notification actions बंद.
+
+
+## Teacher Gmail Login आणि Class Selection (नवीन)
+- Super Admin शाळेची नोंद करताना Principal Gmail देतो; password setup/reset link पाठवता येतो.
+- Principal Teacher चे Gmail आणि एक किंवा अधिक `classTeacherFor` वर्ग नोंदवतो.
+- Teacher Gmail + Password ने login केल्यावर assigned class count आणि प्रत्येक वर्गातील student count दिसतो.
+- Teacher `Open Class` ने वर्ग उघडतो आणि `Switch Class` ने दुसऱ्या assigned class मध्ये बदलतो.
+- Backend class-scoped read/write checks लागू आहेत; bulk attendance व class announcements मध्येही assigned class server-side तपासला जातो.
+- Login `More options` आणि class picker या दोन्ही ठिकाणी read-only Demo Mode आहे.
+
+
+## Teacher Gmail + Class Picker (Release Update)
+- Login is school-registered Gmail + password only for normal school access.
+- Principal adds the teacher Gmail and one or more assigned classes.
+- After verified sign-in, teachers see the number of connected classes and select Open Class.
+- Switch Class returns to that teacher's assigned class list; the server validates the assignment again.
+- Temporary Demo Mode is available from Login → More options and from the Connected Classes screen. Demo mode signs out from live Firebase and is read-only.

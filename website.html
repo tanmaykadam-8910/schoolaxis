@@ -1,7 +1,16 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#102c53"><title>School Website | School Axis</title><script src="https://cdn.tailwindcss.com"></script><style>body{font-family:system-ui,sans-serif;background:#f5f8fc;color:#14243a}.hero{background:linear-gradient(130deg,#092343,#145a84)}</style>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#102c53"><title>School Website | School Axis</title><script src="https://cdn.tailwindcss.com"></script><style>body{font-family:system-ui,sans-serif;background:#f5f8fc;color:#14243a}.hero{background:linear-gradient(130deg,#092343,#145a84)}
+    /* School Axis responsive baseline */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { max-width: 100%; overflow-x: hidden; }
+    img, svg, video, canvas { max-width: 100%; }
+    input, select, textarea, button { max-width: 100%; min-width: 0; }
+    .overflow-x-auto { max-width: 100%; overscroll-behavior-x: contain; }
+    table { max-width: 100%; }
+    @media (max-width: 640px) { .card { min-width: 0; } pre, code { overflow-wrap: anywhere; } }
+  </style>
 </head>
 <body>
 <header class="hero text-white p-6"><div class="max-w-5xl mx-auto flex items-center gap-4"><img src="./icon-192.webp" class="w-14 h-14 rounded-2xl" alt="School Axis"><div><h1 id="schoolName" class="text-2xl font-bold">School Name</h1><p class="text-teal-300 text-xs tracking-[.25em] font-bold">SCHOOL AXIS · GO DIGITAL</p><p id="schoolAddress" class="text-sm text-blue-100 mt-1"></p></div></div></header>

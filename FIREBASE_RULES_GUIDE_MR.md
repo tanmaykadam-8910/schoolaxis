@@ -1,12 +1,15 @@
 # Firebase Security Rules — School Axis
 
-या प्रकल्पात Firebase Authentication (Phone OTP), Realtime Database, Cloud Storage आणि Cloud Functions वापरले आहेत. सर्व sensitive module data browser मधून थेट वाचता/बदलता येत नाही; संबंधित callable Cloud Functions role व school ID तपासतात.
+या प्रकल्पात School Portal साठी Firebase Authentication (Email/Password with Gmail), Super Admin owner recovery साठी Phone OTP, Realtime Database, Cloud Storage आणि Cloud Functions वापरले आहेत. सर्व sensitive module data browser मधून थेट वाचता/बदलता येत नाही; संबंधित callable Cloud Functions role व school ID तपासतात.
 
 ## Login आणि roles
 - School roles: `principal`, `teacher`, `student`, `parent`, `accountant`, `clerk`, `librarian`, `driver`.
 - Super Admin claim: `role=super_admin`.
 - शाळेच्या users साठी claims मध्ये `role` आणि `schoolId` Cloud Functions / Admin SDK मधून दिले जातात. Browser मधून स्वतःची role बदलता येत नाही.
-- सर्व login registered mobile OTP ने होतात. Password database मध्ये नसतो; त्यामुळे Super Admin सहित कोणालाही जुना password पाहता येत नाही.
+- Principal आणि Teacher सहित School Portal users नोंदवलेल्या Gmail + Password ने login करतात. Class Teacher चे Gmail Principal ने Manage Teacher Accounts मधून नोंदवलेले असते; login नंतर assigned classes दिसतात.
+- Parent स्वतः Gmail + Password account तयार करतो; शाळा त्याच verified email ला मुलांच्या Student Profile मध्ये Parent Email म्हणून जोडते.
+- Student/Accountant/Clerk/Librarian/Driver खात्यांसाठी Super Admin च्या account form मध्ये Gmail दिले जाते; setup/reset link पाठवता येतो.
+- Super Admin owner portal वेगळे आहे; त्यात Owner Password/Phone OTP recovery ठेवले आहे. कोणाचाही password plain text मध्ये दिसत नाही; Firebase Authentication password verification हाताळते.
 
 ## मुख्य Realtime Database paths
 ```text
@@ -31,8 +34,9 @@ publicRateLimits/{hash}/          # public enquiry rate limit; Functions only
 - Image/PDF uploads 10 MB मर्यादेत. नियमाबाहेरील files reject होतील.
 
 ## Deploy आधी
-1. Firebase Console → Authentication → Phone provider enable करा आणि authorized domains जोडा.
-2. Realtime Database आणि Cloud Storage तयार असल्याची खात्री करा.
+1. Firebase Console → Authentication → Sign-in method मध्ये Email/Password enable करा. Super Admin owner OTP वापरणार असल्यास Phone provider देखील enable करा.
+2. Authentication → Settings → Authorized domains मध्ये deployed Hosting domain जोडा.
+3. Realtime Database आणि Cloud Storage तयार असल्याची खात्री करा.
 3. `functions/set-super-admin.js` वापरून Owner चा Super Admin claim सुरक्षितपणे provision करा.
 4. Razorpay keys Firebase Functions secrets मध्ये ठेवा; guide `PAYMENTS_AND_SUPER_ADMIN_SETUP_MR.md` पहा.
 5. Firebase Emulator / Rules Playground मध्ये प्रत्येक role साठी allow/deny tests करा.

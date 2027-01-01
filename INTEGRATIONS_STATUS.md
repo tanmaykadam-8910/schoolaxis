@@ -2,7 +2,8 @@
 
 | Integration | Code / endpoint | Required setup | Live verification |
 |---|---|---|---|
-| Firebase Phone OTP | `portal-auth.js`, Cloud Functions | Enable Phone provider, SMS region, authorized domains, quotas and custom claims | Not performed in this build |
+| Firebase Email / Password | `portal-auth.js`, `functions/index.js` | Enable Email/Password; Principal/Teacher and school user Gmail accounts are provisioned by Super Admin/Principal; verify email; configure authorised domains | Not performed in this build |
+| Firebase Phone OTP | `super-admin-client.js`, Cloud Functions | Enable Phone provider for Super Admin owner recovery only; set India SMS region, authorized domains, quotas and owner custom claim | Not performed in this build |
 | Razorpay | `functions/index.js`, `functions/extended.js`, public admission checkout | Key ID in Super Admin config; `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET` in Functions secrets; deploy webhook | Test-mode test required |
 | Admission CRM follow-up | `runAdmissionFollowups` (daily 09:00 IST) | Set follow-up date in enquiry/application; recipient must explicitly opt in to SMS or WhatsApp; provider credentials required | Not performed |
 | MSG91 SMS | `sendMsg91`, scheduled reminders and dispatch callables | `MSG91_AUTH_KEY`, `MSG91_TEMPLATE_ID`, `MSG91_SENDER_ID`; DLT approved template and vars | Not performed |
@@ -17,7 +18,7 @@
 
 ## Firebase Functions secrets and SDK versions
 
-This package targets Node.js 22 with `firebase-admin` 14.7.0 and `firebase-functions` 7.4.1. Install dependencies from the `functions` directory before deployment. The Admin SDK package currently lists Node.js 22+ support and Firebase recommends regularly updating the Functions/Admin SDKs.
+This package targets Node.js 22 with `firebase-admin` 14.7.0 and `firebase-functions` 7.4.1. School Portal login uses Firebase Email/Password; Phone OTP is retained for Super Admin owner recovery only. Install dependencies from the `functions` directory before deployment. The Admin SDK package currently lists Node.js 22+ support and Firebase recommends regularly updating the Functions/Admin SDKs.
 
 ```bash
 cd functions

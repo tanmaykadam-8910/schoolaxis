@@ -1,0 +1,10 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // School Axis currently stores application records in Realtime Database.
+    // Firestore is intentionally deny-all until a separately reviewed schema is introduced.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
